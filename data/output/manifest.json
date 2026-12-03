@@ -14,5 +14,12 @@
     "db_filename": "alkitab_content.db",
     "db_schema_version": 2
   },
+  "audio": {
+    "id": "tbsuara",
+    "name": "TB Alkitab Suara",
+    "base_url": "https://media.sabda.org/alkitab_audio/tb_alkitabsuara",
+    "karaoke_version": "tbsuara",
+    "has_timings": true
+  },
   "audio_packages": []
 }

@@ -4,6 +4,16 @@ Kontrak: alkitab-pwa/docs/backend.md §4.
 """
 import json
 import os
+import re
+import ssl
+import urllib.request
+
+try:
+    import certifi
+
+    _SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+except ImportError:  # server dengan CA bundle sistem
+    _SSL_CONTEXT = ssl.create_default_context()
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 
@@ -11,6 +21,25 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "data", "output")
 MANIFEST_PATH = os.path.join(OUTPUT_DIR, "manifest.json")
 TRANSLATIONS_PATH = os.path.join(OUTPUT_DIR, "translations.json")
+CACHE_DIR = os.path.join(BASE_DIR, "data", "cache", "audio_timings")
+KARAOKE_URL = "https://karaoke.sabda.org/chapter.php"
+
+# Urutan kanonik 1-66 -> kode book karaoke SABDA.
+BOOK_CODES = [
+    "Kej", "Kel", "Ima", "Bil", "Ula", "Yos", "Hak", "Rut", "1Sa", "2Sa",
+    "1Ra", "2Ra", "1Ta", "2Ta", "Ezr", "Neh", "Est", "Ayb", "Mzm", "Ams",
+    "Pkh", "Kid", "Yes", "Yer", "Rat", "Yeh", "Dan", "Hos", "Yoe", "Amo",
+    "Oba", "Yun", "Mik", "Nah", "Hab", "Zef", "Hag", "Zak", "Mal", "Mat",
+    "Mrk", "Luk", "Yoh", "Kis", "Rom", "1Ko", "2Ko", "Gal", "Efe", "Flp",
+    "Kol", "1Te", "2Te", "1Ti", "2Ti", "Tit", "Flm", "Ibr", "Yak", "1Pt",
+    "2Pt", "1Yo", "2Yo", "3Yo", "Yud", "Why",
+]
+
+_SPAN_RE = re.compile(r"<span\b([^>]*)>(.*?)</span>", re.S)
+_BEGIN_RE = re.compile(r'data-begin="([0-9.]+)"')
+_DUR_RE = re.compile(r'data-dur="([0-9.]+)"')
+_SUP_RE = re.compile(r"<sup[^>]*>(\d+)</sup>")
+_SOURCE_RE = re.compile(r'<source[^>]*src="([^"]+)"')
 
 app = Flask(__name__)
 
@@ -18,6 +47,38 @@ app = Flask(__name__)
 def _read_json(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def parse_audio_page(html):
+    """Ambil URL audio mobile dan timing per ayat dari halaman karaoke."""
+    match = _SOURCE_RE.search(html)
+    source = match.group(1) if match else ""
+    if source:
+        source = source.replace("/mp3/cd/", "/mp3/mobile/")
+    verses = []
+    for attrs, body in _SPAN_RE.findall(html):
+        begin = _BEGIN_RE.search(attrs)
+        dur = _DUR_RE.search(attrs)
+        verse = _SUP_RE.search(body)
+        if not (begin and dur and verse):
+            continue
+        start = float(begin.group(1))
+        verses.append(
+            {
+                "verse": int(verse.group(1)),
+                "begin": start,
+                "end": round(start + float(dur.group(1)), 2),
+            }
+        )
+    return source, verses
+
+
+def fetch_audio_page(url):
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "Mozilla/5.0 (compatible; alkitab-audio)"}
+    )
+    with urllib.request.urlopen(req, timeout=20, context=_SSL_CONTEXT) as resp:
+        return resp.read().decode("utf-8", "replace")
 
 
 def _translation_id(entry):
@@ -71,6 +132,49 @@ def get_manifest():
     return jsonify(_read_json(MANIFEST_PATH))
 
 
+@app.route("/api/audio/timings", methods=["GET"])
+def audio_timings():
+    version = str(request.args.get("version", "")).strip()
+    if not re.fullmatch(r"[a-z0-9_]{1,32}", version):
+        abort(400, description="Versi audio tidak valid.")
+    try:
+        book = int(request.args.get("book", ""))
+        chapter = int(request.args.get("chapter", ""))
+    except (TypeError, ValueError):
+        abort(400, description="Nomor kitab/pasal tidak valid.")
+    if not 1 <= book <= 66 or chapter < 1:
+        abort(400, description="Nomor kitab/pasal di luar jangkauan.")
+
+    cache_path = os.path.join(CACHE_DIR, f"{version}_{book}_{chapter}.json")
+    if os.path.isfile(cache_path):
+        return jsonify(_read_json(cache_path))
+
+    url = (
+        f"{KARAOKE_URL}?book={BOOK_CODES[book - 1]}"
+        f"&chapter={chapter}&version={version}"
+    )
+    try:
+        html = fetch_audio_page(url)
+    except Exception:
+        abort(502, description="Halaman audio tidak bisa diambil.")
+
+    audio_url, verses = parse_audio_page(html)
+    if not verses:
+        abort(502, description="Timing audio tidak ditemukan.")
+
+    payload = {
+        "version": version,
+        "book": book,
+        "chapter": chapter,
+        "audio_url": audio_url,
+        "verses": verses,
+    }
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f)
+    return jsonify(payload)
+
+
 @app.route("/api/download/<filename>", methods=["GET"])
 def download_zip(filename):
     if not filename.endswith(".zip"):
@@ -95,8 +199,6 @@ def health():
 
 @app.after_request
 def cors(resp):
-    # API read-only publik: cukup origin bebas. Juga menjawab preflight OPTIONS,
-    # karena Flask otomatis menangani OPTIONS untuk tiap route.
     resp.headers["Access-Control-Allow-Origin"] = "*"
     resp.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
     return resp
