@@ -11,3 +11,10 @@ data/json/
 data/sabda/
 data/reports/
 data/cache/
+
+# Sumber hasil scrape (dibuat ulang oleh scrape_version.py)
+data/versions/
+data/sabda_versions/
+
+# DB perantara build_content.py; yang disajikan hanya ZIP-nya
+data/output/alkitab_*_content.db

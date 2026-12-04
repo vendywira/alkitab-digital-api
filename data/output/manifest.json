@@ -6,20 +6,20 @@
     "language": "id"
   },
   "content": {
-    "version": 4,
-    "last_updated": "2026-11-20T20:45:51+00:00",
-    "zip_url": "/api/download/alkitab_tb_v4.zip",
-    "zip_size": 2181979,
-    "zip_checksum": "sha256:42bf6ff5350431e4cfae102b28955079197b25d77539674e9a963882f88afbdd",
+    "version": 5,
+    "last_updated": "2026-12-04T16:51:13+00:00",
+    "zip_url": "/api/download/alkitab_tb_v5.zip",
+    "zip_size": 2174666,
+    "zip_checksum": "sha256:673f4923f8f3e4cd1330e18f4a63ba9727cc6e0a9a86db8133182ea9399042f6",
     "db_filename": "alkitab_content.db",
     "db_schema_version": 2
   },
+  "audio_packages": [],
   "audio": {
     "id": "tbsuara",
     "name": "TB Alkitab Suara",
     "base_url": "https://media.sabda.org/alkitab_audio/tb_alkitabsuara",
     "karaoke_version": "tbsuara",
     "has_timings": true
-  },
-  "audio_packages": []
+  }
 }

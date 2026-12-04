@@ -24,6 +24,13 @@ TRANSLATIONS_PATH = os.path.join(OUTPUT_DIR, "translations.json")
 CACHE_DIR = os.path.join(BASE_DIR, "data", "cache", "audio_timings")
 KARAOKE_URL = "https://karaoke.sabda.org/chapter.php"
 
+# Hanya versi ini yang punya mp3 kualitas `mobile/`; versi lain (mis. ayt_ai)
+# hanya tersedia di `cd/`, jadi URL sumber dibiarkan apa adanya.
+MOBILE_AUDIO_VERSIONS = {
+    "tbsuara", "kjv", "bis", "bali", "madura", "makasar", "sunda",
+    "toraja", "karo", "simalungun", "sb2010",
+}
+
 # Urutan kanonik 1-66 -> kode book karaoke SABDA.
 BOOK_CODES = [
     "Kej", "Kel", "Ima", "Bil", "Ula", "Yos", "Hak", "Rut", "1Sa", "2Sa",
@@ -49,11 +56,11 @@ def _read_json(path):
         return json.load(f)
 
 
-def parse_audio_page(html):
-    """Ambil URL audio mobile dan timing per ayat dari halaman karaoke."""
+def parse_audio_page(html, version=""):
+    """Ambil URL audio dan timing per ayat dari halaman karaoke."""
     match = _SOURCE_RE.search(html)
     source = match.group(1) if match else ""
-    if source:
+    if source and version in MOBILE_AUDIO_VERSIONS:
         source = source.replace("/mp3/cd/", "/mp3/mobile/")
     verses = []
     for attrs, body in _SPAN_RE.findall(html):
@@ -103,9 +110,12 @@ def _catalogue():
     if os.path.exists(MANIFEST_PATH):
         default = _read_json(MANIFEST_PATH)
         default_id = _translation_id(default)
-        if default_id and not any(
-            _translation_id(item) == default_id for item in items
-        ):
+        if default_id:
+            # Default selalu di depan, termasuk bila translations.json juga
+            # memuat entri yang sama.
+            items = [
+                item for item in items if _translation_id(item) != default_id
+            ]
             items.insert(0, default)
     return items
 
@@ -158,8 +168,10 @@ def audio_timings():
     except Exception:
         abort(502, description="Halaman audio tidak bisa diambil.")
 
-    audio_url, verses = parse_audio_page(html)
-    if not verses:
+    audio_url, verses = parse_audio_page(html, version)
+    # Sebagian versi punya audio tetapi tanpa data-begin per ayat. Audio tetap
+    # bisa diputar; timing kosong berarti sorotan per ayat tidak tersedia.
+    if not verses and not audio_url:
         abort(502, description="Timing audio tidak ditemukan.")
 
     payload = {
@@ -205,4 +217,4 @@ def cors(resp):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=8888, debug=True)

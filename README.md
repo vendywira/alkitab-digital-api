@@ -18,35 +18,33 @@ alkitab-api/
   requirements.txt       # Flask saja
   .htaccess              # blokir akses web ke script & sumber
 
-  clean_json.py          # tahap 1: lib/ -> data/json/  (bersihkan artefak OCR)
-  scrape_perikop.py      # sumber judul perikop TB: sabda.org -> data/perikop.json
-  build_content.py       # tahap 2: data/json/ -> db + zip + manifest
+  scrape_version.py      # alkitab.mobi -> data/versions/<id>/<kitab>.json
+  build_content.py       # data/versions/<id> -> db + zip + translations.json
+  versions.py            # metadata tiap terjemahan + blok audio manifest
   books.py               # tabel 66 kitab (urutan, nama, file, jumlah pasal)
   schema_content.sql     # skema alkitab_content.db
-  test_pipeline.py       # cek hasil (tanpa framework)
 
-  data/patches.json      # ayat yang hilang/rusak di sumber (teks dari sabda.org)
-  data/perikop.json      # judul perikop per ayat mulai (hasil scrape_perikop.py)
-  data/sabda/            # cache HTML scrape (tidak di-deploy; dibuat ulang otomatis)
-  data/json/             # hasil tahap 1 (jangan diedit manual)
-  data/reports/          # laporan audit (tidak di-deploy; ditulis ulang saat build)
+  data/sabda_versions/   # cache HTML scrape (tidak di-deploy; dibuat ulang otomatis)
+  data/versions/         # teks hasil scrape per terjemahan (jangan diedit manual)
   data/output/           # yang disajikan ke publik: db, zip, manifest.json,
-                         #   translations.json (opsional, katalog tambahan)
-
-  lib/pl/*.json          # sumber Perjanjian Lama (read-only, jangan ditulis)
-  lib/pb/*.json          # sumber Perjanjian Baru (read-only)
+                         #   translations.json (katalog tambahan)
 ```
 
 Alur:
 
 ```
-lib/{pl,pb}/*.json  --clean_json.py-->  data/json/  --build_content.py-->  data/output/
-                                                                           alkitab_content.db
-                                                                           alkitab_tb_v{N}.zip
-                                                                           manifest.json
+alkitab.mobi  --scrape_version.py-->  data/versions/<id>/  --build_content.py-->  data/output/
+                                                                                   alkitab_<id>_v{N}.zip
+                                                                                   translations.json
 ```
 
-Isi paket: 66 kitab, 1.189 pasal, **31.102 ayat**, TB (Terjemahan Baru).
+Paket TB memakai `manifest.json`; terjemahan tambahan (24 versi Indonesia/
+daerah + 19 versi Inggris) masuk ke `translations.json`.
+Tiap paket: 66 kitab, 1.189 pasal. Jumlah ayat mengikuti sumbernya: 31.102
+untuk sebagian besar versi; MSG (31.021), BBE (31.086), HCSB (31.098), dan
+GNB (31.101) tidak memuat beberapa ayat yang memang tidak ada di versi itu
+(mis. Mrk 7:16, 1Sam 13:1). Ayat yang tidak ada dicatat di `"absent"` pada
+JSON hasil scrape.
 
 ---
 
@@ -133,7 +131,7 @@ Endpoint:
 
 | Metode | Path | Balasan |
 |---|---|---|
-| GET | `/api/health` | `{"status":"ok","manifest_exists":true,"translations":1}` |
+| GET | `/api/health` | `{"status":"ok","manifest_exists":true,"translations":44}` |
 | GET | `/api/translations` | `{"translations":[...]}` dari `translations.json` + manifest; **503** kalau kosong |
 | GET | `/api/manifest` | isi `data/output/manifest.json`; dengan `?id=<id>` memilih entri katalog (**404** bila tak ada); **503** kalau belum di-build |
 | GET | `/api/download/<nama>.zip` | file ZIP; 400 kalau bukan `.zip`, 404 kalau tidak ada |
@@ -143,61 +141,102 @@ web Flutter boleh memanggil domain API ini langsung dari browser tanpa proxy.
 
 ---
 
-## 5. Bikin ulang data
+## 5. Menambah / memperbarui terjemahan
 
-Jalankan hanya kalau `lib/` atau `data/patches.json` berubah. Urutannya wajib:
-tahap 1 dulu, baru tahap 2.
+Daftar versi ada di `versions.py` (36 entri di katalog). Versi saat ini:
+
+- Indonesia/daerah: **TB**, **AYT**, **BIS**, **TL**, **MILT**, **VMD**,
+  **FAYH**, **ENDE**, **KSKK**, **SB2010**, **SBDR**, **KS2011**, **TMV**,
+  **AVB**, **JAWA**, **JAWA2**, **SUNDA**, **MADURA**, **BUGIS**, **MAKASAR**,
+  **TORAJA**, **TOBA**, **KARO**, **SIMALUNGUN**, **BALI**
+- Inggris: **KJV** (`av`), **NKJV**, **NASB**, **NIV**, **ESV**, **NLT**,
+  **NRSV**, **HCSB**, **NET**, **LEB**, **AMP**, **MSG**, **GNB**, **CEV**,
+  **CEVUK**, **ERV**, **BBE**, **REB**, **GWV**
+
+Hanya versi yang punya timing karaoke per ayat yang diberi blok `audio`. Saat
+ini 13 terjemahan ber-audio:
+
+| Terjemahan | id audio | Folder media | Cakupan | Timing |
+|---|---|---|---|---|
+| TB | `tbsuara` | `tb_alkitabsuara` | PL + PB | lengkap |
+| AYT | `ayt_ai` | `ayt-ai` | PL + PB | lengkap (`cd/` saja) |
+| KJV (`av`) | `kjv` | `kjv` | PL + PB | lengkap |
+| SB2010 | `sb2010` | `shellabear` | PB | lengkap |
+| AVB | `avb` | `avb` | PB | lengkap (`cd/` saja) |
+| BIS | `bis` | `bis` | PB | sebagian (ayat gabungan tak ber-timing) |
+| BALI | `bali` | `bali` | PB | lengkap |
+| SUNDA | `sunda` | `sunda` | PB | lengkap |
+| MADURA | `madura` | `madura` | PB | lengkap |
+| MAKASAR | `makasar` | `makasar` | PB | lengkap |
+| TORAJA | `toraja` | `toraja` | PB | sebagian (beberapa kitab belum ada) |
+| KARO | `karo` | `batak_karo` | PB | lengkap |
+| SIMALUNGUN | `simalungun` | `batak_simalungun` | PB | lengkap |
+
+Catatan: karaoke SABDA punya id `malay` dan `jawa`, tetapi halamannya memutar
+audio AYT — tidak dipakai. Untuk versi ber-cakupan PB, pasal PL mengembalikan
+**502** dari `/api/audio/timings` (memang belum ada audionya). Versi lain tidak
+punya audio di karaoke SABDA.
+
+Catatan sumber: **TSI belum dipakai** karena teksnya belum lengkap di semua
+sumber publik (alkitab.mobi 46 kitab, alkitab.sabda.org 46, eBible.org 48;
+Albata menyatakan TSI lengkap baru 2027), sedangkan klien memakai daftar 66
+kitab statis sehingga kitab kosong akan tampil. `kjv` di sumber adalah
+interlinear (Strong), jadi KJV memakai id `av`. EVD, Phillips, Deibler, dan
+Gullah hanya PB. MILT, SBDR, dan SUNDA tidak punya `paragraphtitle`, jadi
+`pericope` ayatnya `NULL` (sama seperti TL).
+
+Dua versi punya judul perikop yang tidak layak dipakai dan dimatikan lewat
+`"skip_pericopes": True` di `versions.py`, sehingga `pericope` ayatnya `NULL`:
+**BALI** (sumber memotong semua judul jadi 5 karakter: "Ida S", "Taman") dan
+**TOBA** (sumber hanya menyimpan ringkasan pasal 60-257 karakter, bukan judul
+per bagian). Catatan lain: SIMALUNGUN memakai placeholder `(Sambatni)`
+("judul") untuk 463 ayat — masih dibiarkan apa adanya.
+
+`build_content.py` juga membersihkan artefak judul dari sumber lewat
+`clean_pericope()`: sisa `( ; )` (TORAJA), penanda `!!-`/`!!...` (KSKK), dan
+kurung ter-escape `\(...\)` (SIMALUNGUN).
+
+**Hak cipta:** KJV, BBE, dan GWV relatif bebas; versi Inggris lain (NIV, ESV,
+NASB, NLT, NKJV, AMP, MSG, dll.) berhak cipta dan dilisensikan terbatas.
+Pastikan lisensi/distribusi sesuai sebelum aplikasi dipublikasikan; hapus id
+yang tidak diizinkan dari `versions.py` dan katalog.
+
+Alur lengkap (contoh menambah versi baru `bbe`):
 
 ```bash
 cd alkitab-api
 
-# tahap 1: bersihkan artefak OCR -> data/json/ + data/reports/clean_report.json
-.venv/bin/python clean_json.py
+# 1. tambahkan entri di versions.py (nama, singkatan, audio bila ada)
+# 2. scrape teks + perikop dari alkitab.mobi (idempoten, HTML di-cache)
+.venv/bin/python scrape_version.py bbe
 
-# perikop: scrape judul TB -> data/perikop.json (cache di data/sabda/)
-.venv/bin/python scrape_perikop.py
+# 3. bangun DB + ZIP + translations.json
+.venv/bin/python build_content.py --translation bbe --version 1
 
-# tahap 2: -> data/output/alkitab_content.db, alkitab_tb_v{N}.zip, manifest.json
-.venv/bin/python build_content.py --version 2
-
-# cek hasil
-.venv/bin/python test_pipeline.py
+# 4. cek endpoint
+curl http://127.0.0.1:5000/api/translations
+curl "http://127.0.0.1:5000/api/manifest?id=bbe"
 ```
 
 Catatan:
 
-- `scrape_perikop.py` idempoten: HTML yang sudah ada di `data/sabda/` tidak
-  diunduh ulang. Gagal keras kalau jumlah ayat SABDA beda dari `data/json/`.
-
-- `--version N` harus **lebih besar** dari versi di `manifest.json`. Kalau memang
-  mau menimpa versi yang sama: `--version 1 --force`.
-- ZIP lama di `data/output/` dihapus otomatis; hanya ZIP versi terbaru yang ada.
-- Tahap 1 **gagal keras** kalau: ada ayat hilang tanpa patch, ada patch yang tidak
-  terpakai, ada nomor ayat duplikat, atau jumlah pasal beda dari `books.py`.
-  Pesan errornya menyebut kitab/pasal/ayat yang bermasalah.
-- `lib/` tidak pernah ditulis. Sumber selalu utuh, hasil bersih ada di `data/json/`.
-
-Mau lihat dulu tanpa menulis file:
-
-```bash
-.venv/bin/python clean_json.py --dry-run
-```
-
-### Menambah patch
-
-Hanya untuk ayat yang **hilang** atau **rusak** di sumber. Teksnya diambil dari
-alkitab.sabda.org (TB), lalu ditulis ke `data/patches.json`:
-
-```json
-{
-  "2_tawarikh/18/5": "Lalu raja Israel mengumpulkan para nabi, ..."
-}
-```
-
-Format kunci: `<nama_file_tanpa_json>/<pasal>/<ayat>`. Contoh lain: `1_raja_raja/4/32`.
-Ayat hilang diisi, ayat yang sudah ada ditimpa. Setelah menambah patch, jalankan
-tahap 1 lagi — kalau patch ternyata tidak dipakai (sumber sudah benar), build gagal
-supaya patch basi tidak menumpuk.
+- `scrape_version.py` mengambil 66 kitab sekaligus (teks + judul perikop).
+  HTML yang sudah ada di `data/sabda_versions/` tidak diunduh ulang; hapus
+  folder itu untuk mengambil versi terbaru dari sumber.
+- `--version N` harus **lebih besar** dari versi di `translations.json` untuk
+  terjemahan itu. Kalau memang mau menimpa versi yang sama: tambah `--force`.
+- ZIP lama untuk terjemahan yang sama dihapus otomatis; ZIP terjemahan lain tetap.
+- Build **gagal keras** kalau jumlah pasal beda dari `books.py`, ada ayat kosong,
+  atau ada `(kitab, pasal, ayat)` duplikat.
+- `build_content.py --translation tb --version N` membangun ulang paket default
+dan menulis `manifest.json` (blok `audio` lama dipertahankan);
+  `translations.json` tidak diubah untuk TB.
+- Audio AYT hanya tersedia dalam kualitas `cd/` di media.sabda.org; server
+  mempertahankan URL itu. Versi lain ditulis ulang ke `mobile/`
+  (`MOBILE_AUDIO_VERSIONS` di `app.py`).
+- Menambah/mengubah blok audio tanpa membangun ulang ZIP:
+  `.venv/bin/python build_content.py --translation bis bali --catalogue-only`
+  (metadata diambil dari `versions.py`, `content` lama dipertahankan).
 
 ---
 
@@ -205,11 +244,10 @@ supaya patch basi tidak menumpuk.
 
 1. Upload ke hosting. Yang **wajib** hanya: `app.py`, `passenger_wsgi.py`,
    `requirements.txt`, `.htaccess`, dan `data/output/`.
-   Tambahkan `books.py`, `schema_content.sql`, `build_content.py`, `clean_json.py`,
-   `scrape_perikop.py`, `test_pipeline.py`, `data/json/`, `data/perikop.json`,
-   `data/patches.json`, `lib/` hanya kalau build ulang dilakukan di server.
-   Jangan unggah `.venv/`, `__pycache__/`, `data/sabda/` (cache scrape, ~64 MB),
-   `data/reports/`, `.DS_Store`.
+   Tambahkan `books.py`, `versions.py`, `schema_content.sql`, `build_content.py`,
+   `scrape_version.py`, `data/versions/` hanya kalau build ulang dilakukan di server.
+   Jangan unggah `.venv/`, `__pycache__/`, `data/sabda/`, `data/sabda_versions/`
+   (cache scrape), `.DS_Store`.
 2. cPanel → **Setup Python App** → Python 3.11+ → application root = folder ini
    (mis. `public_html/alkitabdigital.my.id/api`), application startup file =
    `passenger_wsgi.py`.
@@ -239,9 +277,9 @@ Passenger yang menjalankan `app.py` lewat `passenger_wsgi.py`.
 | `ModuleNotFoundError: No module named 'flask'` | pakai `.venv/bin/python`, atau `source .venv/bin/activate` dulu |
 | `/api/manifest` balas 503 | `data/output/manifest.json` belum ada → jalankan `build_content.py` |
 | `/api/download/...zip` balas 404 | nama file salah, atau ZIP lama sudah dihapus saat rebuild |
-| `GAGAL: version N <= manifest lama` | naikkan `--version`, atau tambah `--force` |
-| `GAGAL: patch tidak terpakai` | hapus entri itu dari `data/patches.json` |
-| `GAGAL ... ayat hilang tanpa patch` | tambahkan entri ke `data/patches.json` dari sabda.org |
+| `GAGAL <id>: version N <= katalog lama` | naikkan `--version`, atau tambah `--force` |
+| `GAGAL: data/versions/<id> belum ada` | jalankan `scrape_version.py <id>` dulu |
+| `GAGAL <versi> <kitab>: ...` saat scrape | sumber alkitab.mobi berubah / jaringan; jalankan ulang (cache dipakai) |
 | `Address already in use` | port 5000 dipakai proses lain: `pkill -f "python app.py"` |
 
 Log build tahap 1 ada di `data/reports/clean_report.json` — tiap ayat yang berubah

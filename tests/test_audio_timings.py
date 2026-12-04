@@ -15,9 +15,15 @@ HTML = """
 """
 
 
+HTML_NO_TIMING = """
+<audio><source src="https://media.sabda.org/alkitab_audio/bis/pl/mp3/mobile/01_kej01.mp3"></source></audio>
+<div id="passage-text"><div class="p"><span><sup>1</sup> Tanpa timing.</span></div></div>
+"""
+
+
 class ParseTest(unittest.TestCase):
     def test_parse_begin_dur_and_mobile_url(self):
-        src, verses = server.parse_audio_page(HTML)
+        src, verses = server.parse_audio_page(HTML, "tbsuara")
         self.assertEqual(
             src,
             "https://media.sabda.org/alkitab_audio/tb_alkitabsuara/pl/mp3/mobile/01_kejadian/01_kej01.mp3",
@@ -27,8 +33,13 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(verses[1]["verse"], 2)
 
     def test_parse_without_timing_returns_empty(self):
-        _, verses = server.parse_audio_page("<div>no timing</div>")
+        _, verses = server.parse_audio_page("<div>no timing</div>", "tbsuara")
         self.assertEqual(verses, [])
+
+    def test_ayt_keeps_cd_url(self):
+        src, _ = server.parse_audio_page(HTML, "ayt_ai")
+        self.assertIn("/mp3/cd/", src)
+        self.assertNotIn("/mp3/mobile/", src)
 
 
 class EndpointTest(unittest.TestCase):
@@ -73,6 +84,18 @@ class EndpointTest(unittest.TestCase):
             )
             self.assertEqual(second.status_code, 200)
             fetch.assert_called_once()  # dari cache
+
+    def test_source_without_timing_is_still_playable(self):
+        with mock.patch.object(
+            server, "fetch_audio_page", return_value=HTML_NO_TIMING
+        ):
+            res = self.client.get(
+                "/api/audio/timings?version=bis&book=1&chapter=1"
+            )
+            self.assertEqual(res.status_code, 200)
+            payload = res.get_json()
+            self.assertEqual(payload["verses"], [])
+            self.assertTrue(payload["audio_url"].endswith("01_kej01.mp3"))
 
     def test_upstream_failure_is_502(self):
         with mock.patch.object(server, "fetch_audio_page", side_effect=OSError("down")):

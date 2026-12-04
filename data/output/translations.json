@@ -1,0 +1,931 @@
+{
+  "translations": [
+    {
+      "translation": {
+        "id": "tb",
+        "name": "Terjemahan Baru",
+        "abbreviation": "TB",
+        "language": "id"
+      },
+      "content": {
+        "version": 5,
+        "last_updated": "2026-12-04T16:51:13+00:00",
+        "zip_url": "/api/download/alkitab_tb_v5.zip",
+        "zip_size": 2174666,
+        "zip_checksum": "sha256:673f4923f8f3e4cd1330e18f4a63ba9727cc6e0a9a86db8133182ea9399042f6",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "tbsuara",
+        "name": "TB Alkitab Suara",
+        "base_url": "https://media.sabda.org/alkitab_audio/tb_alkitabsuara",
+        "karaoke_version": "tbsuara",
+        "has_timings": true,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "ayt",
+        "name": "Alkitab Yang Terbuka",
+        "abbreviation": "AYT",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T13:19:54+00:00",
+        "zip_url": "/api/download/alkitab_ayt_v1.zip",
+        "zip_size": 2142562,
+        "zip_checksum": "sha256:75492b59e142837a6f31717b24bf37b8a3a7c79c12c39602cec43c17483c24c0",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "ayt_ai",
+        "name": "AYT Audio AI",
+        "base_url": "https://media.sabda.org/alkitab_audio/ayt-ai",
+        "karaoke_version": "ayt_ai",
+        "has_timings": true,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "bis",
+        "name": "Bahasa Indonesia Sehari-hari",
+        "abbreviation": "BIS",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T13:19:55+00:00",
+        "zip_url": "/api/download/alkitab_bis_v1.zip",
+        "zip_size": 2164445,
+        "zip_checksum": "sha256:7f9822236e5cbe227ef291dbb983d28c42f6a538b17d851a3d05d5af81cfcee6",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "bis",
+        "name": "BIS Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/bis",
+        "karaoke_version": "bis",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "tl",
+        "name": "Terjemahan Lama",
+        "abbreviation": "TL",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T13:19:55+00:00",
+        "zip_url": "/api/download/alkitab_tl_v1.zip",
+        "zip_size": 2138304,
+        "zip_checksum": "sha256:8e2bff111f513d3de6c40f3281ce3e36ae7b6e200c53578380d873f56978c478",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "milt",
+        "name": "Modified Indonesian Literal Translation",
+        "abbreviation": "MILT",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:46+00:00",
+        "zip_url": "/api/download/alkitab_milt_v1.zip",
+        "zip_size": 2082967,
+        "zip_checksum": "sha256:92f2a94439f889a33465baa59b83528825db83b41767f7c39109381af6f5b33a",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "vmd",
+        "name": "Versi Mudah Dibaca",
+        "abbreviation": "VMD",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:47+00:00",
+        "zip_url": "/api/download/alkitab_vmd_v1.zip",
+        "zip_size": 2173920,
+        "zip_checksum": "sha256:8696263696c2edf969714a5a8a2221a57669b81e89dcf76ac539bd64ae964ec2",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "fayh",
+        "name": "Firman Allah Yang Hidup",
+        "abbreviation": "FAYH",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:47+00:00",
+        "zip_url": "/api/download/alkitab_fayh_v1.zip",
+        "zip_size": 2256982,
+        "zip_checksum": "sha256:6ef21ac2b9a284b3f98828708362eeeae58f820c0b801634d1589ba398accaf9",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "ende",
+        "name": "Alkitab Ende",
+        "abbreviation": "ENDE",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:48+00:00",
+        "zip_url": "/api/download/alkitab_ende_v1.zip",
+        "zip_size": 2224492,
+        "zip_checksum": "sha256:634c5f565e3e3a5e1edef0090fc5c90395172a84e265e33034f560b9b2f62eca",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "kskk",
+        "name": "Kitab Suci Komunitas Kristiani",
+        "abbreviation": "KSKK",
+        "language": "id"
+      },
+      "content": {
+        "version": 4,
+        "last_updated": "2026-12-04T18:19:11+00:00",
+        "zip_url": "/api/download/alkitab_kskk_v4.zip",
+        "zip_size": 2144685,
+        "zip_checksum": "sha256:30257c18aa764290536a05e8672ec2c57d7804602877e5272ba0e31eb922d8a6",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "sb2010",
+        "name": "Shellabear 2010",
+        "abbreviation": "SB2010",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:49+00:00",
+        "zip_url": "/api/download/alkitab_sb2010_v1.zip",
+        "zip_size": 2230880,
+        "zip_checksum": "sha256:e19eb3b25f9ae89c0994123eeefd79b0232d533342193fa7164d9af0ae38c331",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "sb2010",
+        "name": "SB2010 Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/shellabear",
+        "karaoke_version": "sb2010",
+        "has_timings": false,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "sbdr",
+        "name": "Shellabear 1912",
+        "abbreviation": "SBDR",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:50+00:00",
+        "zip_url": "/api/download/alkitab_sbdr_v1.zip",
+        "zip_size": 2065357,
+        "zip_checksum": "sha256:7929b3629b0ec8baa52e25d39e11bee4c3c5e13216fdb65e8c749c466d9f1d75",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "tmv",
+        "name": "Today's Malay Version",
+        "abbreviation": "TMV",
+        "language": "ms"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:51+00:00",
+        "zip_url": "/api/download/alkitab_tmv_v1.zip",
+        "zip_size": 2127245,
+        "zip_checksum": "sha256:706265427432d25e0d40ccf370d35aed7efe10ff65d9a1182087f7e4f234cfe4",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "avb",
+        "name": "Alkitab Versi Borneo",
+        "abbreviation": "AVB",
+        "language": "ms"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:51+00:00",
+        "zip_url": "/api/download/alkitab_avb_v1.zip",
+        "zip_size": 2172808,
+        "zip_checksum": "sha256:a7e6b17a78dc4a8be0d4a29ae01c291fa1abc1ca1384adc95cdf0b075d49d1cc",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "avb",
+        "name": "AVB Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/avb",
+        "karaoke_version": "avb",
+        "has_timings": false,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "jawa",
+        "name": "Alkitab Bahasa Jawa",
+        "abbreviation": "JAWA",
+        "language": "jv"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:52+00:00",
+        "zip_url": "/api/download/alkitab_jawa_v1.zip",
+        "zip_size": 2363100,
+        "zip_checksum": "sha256:ae3a38908741deaf337c3c083e17c5b1750c40f795a2c1791c2a8a37f3860761",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "sunda",
+        "name": "Alkitab Bahasa Sunda",
+        "abbreviation": "SUNDA",
+        "language": "su"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T15:33:53+00:00",
+        "zip_url": "/api/download/alkitab_sunda_v1.zip",
+        "zip_size": 2107847,
+        "zip_checksum": "sha256:f04959e8c1ce785933c0654203e0263fb27e1c26aebec9428d5262b60e64b632",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "sunda",
+        "name": "Sunda Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/sunda",
+        "karaoke_version": "sunda",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "toba",
+        "name": "Alkitab Bahasa Batak Toba",
+        "abbreviation": "TOBA",
+        "language": "bbc"
+      },
+      "content": {
+        "version": 2,
+        "last_updated": "2026-12-04T17:25:54+00:00",
+        "zip_url": "/api/download/alkitab_toba_v2.zip",
+        "zip_size": 2045879,
+        "zip_checksum": "sha256:b08aaf401e885a9b7377184d6181fc5187fb0ad6899feb4a5f62cb7fffebae0e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "bali",
+        "name": "Alkitab Bahasa Bali",
+        "abbreviation": "BALI",
+        "language": "ban"
+      },
+      "content": {
+        "version": 2,
+        "last_updated": "2026-12-04T17:25:53+00:00",
+        "zip_url": "/api/download/alkitab_bali_v2.zip",
+        "zip_size": 2234949,
+        "zip_checksum": "sha256:91c569346d47cdb852fc177c26306fd18499346e2e6a4381f4c4db691a93063a",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "bali",
+        "name": "Bali Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/bali",
+        "karaoke_version": "bali",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "av",
+        "name": "King James Version",
+        "abbreviation": "KJV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:52+00:00",
+        "zip_url": "/api/download/alkitab_av_v1.zip",
+        "zip_size": 2001794,
+        "zip_checksum": "sha256:49b58a79ccf682230689155b2852463397289e98e5575ecb8b49910ad60912e2",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "kjv",
+        "name": "KJV Audio",
+        "base_url": "https://media.sabda.org/alkitab_audio/kjv",
+        "karaoke_version": "kjv",
+        "has_timings": true,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "nkjv",
+        "name": "New King James Version",
+        "abbreviation": "NKJV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:53+00:00",
+        "zip_url": "/api/download/alkitab_nkjv_v1.zip",
+        "zip_size": 1982325,
+        "zip_checksum": "sha256:d2d85916d5b25be3209e8344086f53da293576ed657eb02c28ff7a39aed7a0cb",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "nasb",
+        "name": "New American Standard Bible",
+        "abbreviation": "NASB",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:53+00:00",
+        "zip_url": "/api/download/alkitab_nasb_v1.zip",
+        "zip_size": 2002270,
+        "zip_checksum": "sha256:947b0afe978f3284f9b4081e122cd8c4d78ca1ffd7487109813ee84d3b1b7e78",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "niv",
+        "name": "New International Version",
+        "abbreviation": "NIV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:54+00:00",
+        "zip_url": "/api/download/alkitab_niv_v1.zip",
+        "zip_size": 1958845,
+        "zip_checksum": "sha256:dfb9ebd12c192023d62d90bccdc7c92cfe700dcfe1b353ce8ac5f4262b84dd3e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "esv",
+        "name": "English Standard Version",
+        "abbreviation": "ESV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:55+00:00",
+        "zip_url": "/api/download/alkitab_esv_v1.zip",
+        "zip_size": 1943699,
+        "zip_checksum": "sha256:a3c74ca54983527bd54d72f69cf96d5c9829e786f8468ced597edc9f419fb906",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "nlt",
+        "name": "New Living Translation",
+        "abbreviation": "NLT",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:55+00:00",
+        "zip_url": "/api/download/alkitab_nlt_v1.zip",
+        "zip_size": 2045021,
+        "zip_checksum": "sha256:bbe619e45070a75725757e9a837c1465af1fb5884493a9b31e21b6d4c66c6257",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "nrsv",
+        "name": "New Revised Standard Version",
+        "abbreviation": "NRSV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:56+00:00",
+        "zip_url": "/api/download/alkitab_nrsv_v1.zip",
+        "zip_size": 1958006,
+        "zip_checksum": "sha256:67f5614bb6d4a009bcf3ef022745a982fa8beb7d747fcd8ccef4a8b1f4f63d9e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "hcsb",
+        "name": "Holman Christian Standard Bible",
+        "abbreviation": "HCSB",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:56+00:00",
+        "zip_url": "/api/download/alkitab_hcsb_v1.zip",
+        "zip_size": 1957275,
+        "zip_checksum": "sha256:4ddab3063ce8d25802b220fcf34ce74864ce12871486bb9198cb35e27453f57b",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "net",
+        "name": "New English Translation",
+        "abbreviation": "NET",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:57+00:00",
+        "zip_url": "/api/download/alkitab_net_v1.zip",
+        "zip_size": 2140772,
+        "zip_checksum": "sha256:8c974ac531ec36089edf0b36f58d215541481c3cfea8a2fcc6b654fe9948406b",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "leb",
+        "name": "Lexham English Bible",
+        "abbreviation": "LEB",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:58+00:00",
+        "zip_url": "/api/download/alkitab_leb_v1.zip",
+        "zip_size": 1972070,
+        "zip_checksum": "sha256:3080d80f5c9150174ad36edb8e97699ac7c71e7858d9f9835ae0bae28d8a012b",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "amp",
+        "name": "Amplified Bible",
+        "abbreviation": "AMP",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:58+00:00",
+        "zip_url": "/api/download/alkitab_amp_v1.zip",
+        "zip_size": 2318666,
+        "zip_checksum": "sha256:72badf23dbe8ad4018e5f40b401d9fea8d6b06a032210285175079c2551f6917",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "msg",
+        "name": "The Message",
+        "abbreviation": "MSG",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:59+00:00",
+        "zip_url": "/api/download/alkitab_msg_v1.zip",
+        "zip_size": 2162173,
+        "zip_checksum": "sha256:7ce08776ed7f39dd98094c99a03db893652cfc7b6e213ddf7cad150bf7a622a2",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "gnb",
+        "name": "Good News Bible",
+        "abbreviation": "GNB",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:13:59+00:00",
+        "zip_url": "/api/download/alkitab_gnb_v1.zip",
+        "zip_size": 2087796,
+        "zip_checksum": "sha256:b28839b67ea0e3f832662b35fdfeace8705ab1bdf519a6e443557bf34c6bfa50",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "cev",
+        "name": "Contemporary English Version",
+        "abbreviation": "CEV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:00+00:00",
+        "zip_url": "/api/download/alkitab_cev_v1.zip",
+        "zip_size": 1866878,
+        "zip_checksum": "sha256:3608e86a510f1f44d674ec586c58f1e5e5ea5ff4c89a91c170138dfcf81195eb",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "cevuk",
+        "name": "Contemporary English Version UK",
+        "abbreviation": "CEVUK",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:00+00:00",
+        "zip_url": "/api/download/alkitab_cevuk_v1.zip",
+        "zip_size": 1989449,
+        "zip_checksum": "sha256:5e7995a9fd563441fd650ef6298b3d474f46c3a26f6c7b6d58763bfd7daec733",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "erv",
+        "name": "Easy-to-Read Version",
+        "abbreviation": "ERV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:01+00:00",
+        "zip_url": "/api/download/alkitab_erv_v1.zip",
+        "zip_size": 2192017,
+        "zip_checksum": "sha256:cafe8fc50574e0fd5dec643d1fd817d66c5653a4ccc3c1383a2ebfa32eceb09b",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "bbe",
+        "name": "Bible in Basic English",
+        "abbreviation": "BBE",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:02+00:00",
+        "zip_url": "/api/download/alkitab_bbe_v1.zip",
+        "zip_size": 1934257,
+        "zip_checksum": "sha256:2a33774ba7d5eed67a5d2fefdf83599e0907bdb6f4f03ed7ebf6b84d1cd87476",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "reb",
+        "name": "Revised English Version",
+        "abbreviation": "REB",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:02+00:00",
+        "zip_url": "/api/download/alkitab_reb_v1.zip",
+        "zip_size": 2098660,
+        "zip_checksum": "sha256:08927bf8c3b72c84229fe867f3ec9c8a85e15a4062d1b62e07f6458c87ed5907",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "gwv",
+        "name": "God's Word to the Nation",
+        "abbreviation": "GWV",
+        "language": "en"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:14:03+00:00",
+        "zip_url": "/api/download/alkitab_gwv_v1.zip",
+        "zip_size": 1966334,
+        "zip_checksum": "sha256:ccdd0bb215769ed8ca52de99d4aebc31eb5da2ca9e69c4e28aaa7309b50606b8",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "jawa2",
+        "name": "Alkitab Bahasa Jawa Sehari-hari",
+        "abbreviation": "JAWA2",
+        "language": "jv"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:50+00:00",
+        "zip_url": "/api/download/alkitab_jawa2_v1.zip",
+        "zip_size": 2163163,
+        "zip_checksum": "sha256:88cd710f9bee9d1cadaeb8d4d09e74bc66cf58b2b51f7972bea656920e1ada3e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "madura",
+        "name": "Alkitab Bahasa Madura",
+        "abbreviation": "MADURA",
+        "language": "mad"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:51+00:00",
+        "zip_url": "/api/download/alkitab_madura_v1.zip",
+        "zip_size": 2119267,
+        "zip_checksum": "sha256:b983cdd745820437061d640d797f4137453c3527fab9c8e5b34fa985b06fb776",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "madura",
+        "name": "Madura Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/madura",
+        "karaoke_version": "madura",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "bugis",
+        "name": "Alkitab Bahasa Bugis",
+        "abbreviation": "BUGIS",
+        "language": "bug"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:52+00:00",
+        "zip_url": "/api/download/alkitab_bugis_v1.zip",
+        "zip_size": 2113136,
+        "zip_checksum": "sha256:5d9a5b35609d254cba416362efe4aae81177f0d772737cbbbb41a6f377a2662b",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    },
+    {
+      "translation": {
+        "id": "makasar",
+        "name": "Alkitab Bahasa Makasar",
+        "abbreviation": "MAKASAR",
+        "language": "mak"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:52+00:00",
+        "zip_url": "/api/download/alkitab_makasar_v1.zip",
+        "zip_size": 2171533,
+        "zip_checksum": "sha256:5a604a88e8667c9c3490ed28f479be5e903861302088bfb47f6aa318cc422bba",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "makasar",
+        "name": "Makasar Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/makasar",
+        "karaoke_version": "makasar",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "toraja",
+        "name": "Alkitab Bahasa Toraja",
+        "abbreviation": "TORAJA",
+        "language": "sda"
+      },
+      "content": {
+        "version": 3,
+        "last_updated": "2026-12-04T18:19:06+00:00",
+        "zip_url": "/api/download/alkitab_toraja_v3.zip",
+        "zip_size": 2193043,
+        "zip_checksum": "sha256:fbd5e76fcd08f898fcce1b2ce1ab28ecf20246302988d9cf8a95b444f17495d7",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "toraja",
+        "name": "Toraja Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/toraja",
+        "karaoke_version": "toraja",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "karo",
+        "name": "Alkitab Bahasa Batak Karo",
+        "abbreviation": "KARO",
+        "language": "btx"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:54+00:00",
+        "zip_url": "/api/download/alkitab_karo_v1.zip",
+        "zip_size": 2133262,
+        "zip_checksum": "sha256:c4dfcddb0a15b26bb5c895d69eb84d5079bb86268dc69a1a97c8e28668e624d7",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "karo",
+        "name": "Batak Karo Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/batak_karo",
+        "karaoke_version": "karo",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "simalungun",
+        "name": "Alkitab Bahasa Batak Simalungun",
+        "abbreviation": "SIMALUNGUN",
+        "language": "bts"
+      },
+      "content": {
+        "version": 5,
+        "last_updated": "2026-12-04T18:20:21+00:00",
+        "zip_url": "/api/download/alkitab_simalungun_v5.zip",
+        "zip_size": 2028963,
+        "zip_checksum": "sha256:003f6cd57d3f3cfd6f4c3d0b067f63743f98655fd8a277c182d50c59e237df9e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": [],
+      "audio": {
+        "id": "simalungun",
+        "name": "Batak Simalungun Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/batak_simalungun",
+        "karaoke_version": "simalungun",
+        "has_timings": false,
+        "testaments": [
+          "PB"
+        ]
+      }
+    },
+    {
+      "translation": {
+        "id": "ks2011",
+        "name": "Kitab Suci Revisi Shellabear 2011",
+        "abbreviation": "KS2011",
+        "language": "id"
+      },
+      "content": {
+        "version": 1,
+        "last_updated": "2026-12-04T16:56:55+00:00",
+        "zip_url": "/api/download/alkitab_ks2011_v1.zip",
+        "zip_size": 2190345,
+        "zip_checksum": "sha256:43beab92c5bcc3758c4e481dcf72e3866de01c536f8cbea35f90e49e76dd5c2e",
+        "db_filename": "alkitab_content.db",
+        "db_schema_version": 2
+      },
+      "audio_packages": []
+    }
+  ]
+}
