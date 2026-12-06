@@ -154,7 +154,7 @@ Daftar versi ada di `versions.py` (36 entri di katalog). Versi saat ini:
   **CEVUK**, **ERV**, **BBE**, **REB**, **GWV**
 
 Hanya versi yang punya timing karaoke per ayat yang diberi blok `audio`. Saat
-ini 13 terjemahan ber-audio:
+ini 14 terjemahan ber-audio:
 
 | Terjemahan | id audio | Folder media | Cakupan | Timing |
 |---|---|---|---|---|
@@ -165,17 +165,32 @@ ini 13 terjemahan ber-audio:
 | AVB | `avb` | `avb` | PB | lengkap (`cd/` saja) |
 | BIS | `bis` | `bis` | PB | sebagian (ayat gabungan tak ber-timing) |
 | BALI | `bali` | `bali` | PB | lengkap |
-| SUNDA | `sunda` | `sunda` | PB | lengkap |
 | MADURA | `madura` | `madura` | PB | lengkap |
 | MAKASAR | `makasar` | `makasar` | PB | lengkap |
-| TORAJA | `toraja` | `toraja` | PB | sebagian (beberapa kitab belum ada) |
+| TORAJA | `toraja` | `toraja` | PB | hanya Matius (26 kitab lain 502) |
 | KARO | `karo` | `batak_karo` | PB | lengkap |
 | SIMALUNGUN | `simalungun` | `batak_simalungun` | PB | lengkap |
+| JAWA | `jawa1981` | `jawa_davar` | PB | lengkap |
+| TOBA | `toba` | `batak_toba` | PL + PB | lengkap (`cd/` saja) |
 
-Catatan: karaoke SABDA punya id `malay` dan `jawa`, tetapi halamannya memutar
-audio AYT — tidak dipakai. Untuk versi ber-cakupan PB, pasal PL mengembalikan
-**502** dari `/api/audio/timings` (memang belum ada audionya). Versi lain tidak
-punya audio di karaoke SABDA.
+Kolom Cakupan dipublikasikan sebagai `audio.testaments` (`["PL", "PB"]` atau
+`["PB"]`) di manifest dan katalog, sehingga klien bisa menyembunyikan tombol
+audio saat membuka kitab dari perjanjian yang tidak tersedia. Untuk versi yang
+cakupannya tidak merata ada field opsional `books` (nomor kitab kanonik 1-66):
+TORAJA memakai `"books": [40]` karena hanya Matius yang punya audio, sehingga
+tombol audio tidak muncul di 26 kitab PB lainnya. Versi tanpa `books` dianggap
+mencakup semua kitab di `testaments`.
+
+Catatan: karaoke SABDA punya id `jawa` dan `malay` yang justru memutar audio
+AYT — tidak dipakai; JAWA dipetakan ke edisi `jawa1981` (teksnya identik),
+sedangkan `jawa2006` berbeda dari JAWA2 kita. Untuk versi ber-cakupan PB, pasal
+PL mengembalikan **502** dari `/api/audio/timings` (memang belum ada audionya).
+Versi lain tidak punya audio di karaoke SABDA.
+
+**SUNDA sengaja tanpa audio**: karaoke `sunda` membaca terjemahan Sunda lain
+("Sarsilahna Isa Al Masih..."), sedangkan teks SUNDA di katalog berbunyi "Ieu
+daptar karuhun-karuhun Yesus Kristus..." (kemiripan teks 0,1-0,5), jadi audio
+tidak dipetakan agar yang diputar tidak berbeda dari yang dibaca.
 
 Catatan sumber: **TSI belum dipakai** karena teksnya belum lengkap di semua
 sumber publik (alkitab.mobi 46 kitab, alkitab.sabda.org 46, eBible.org 48;
@@ -188,13 +203,42 @@ Gullah hanya PB. MILT, SBDR, dan SUNDA tidak punya `paragraphtitle`, jadi
 Dua versi punya judul perikop yang tidak layak dipakai dan dimatikan lewat
 `"skip_pericopes": True` di `versions.py`, sehingga `pericope` ayatnya `NULL`:
 **BALI** (sumber memotong semua judul jadi 5 karakter: "Ida S", "Taman") dan
-**TOBA** (sumber hanya menyimpan ringkasan pasal 60-257 karakter, bukan judul
-per bagian). Catatan lain: SIMALUNGUN memakai placeholder `(Sambatni)`
-("judul") untuk 463 ayat — masih dibiarkan apa adanya.
+**SIMALUNGUN** (placeholder `Sambatni`/`(Sambatni)` di 463 ayat).
+
+**TOBA** tidak lagi dimatikan. Sumber menyimpan ringkasan pasal berbentuk
+"I. Judul 1-4. II. Judul 5-10" dan menaruh penanda `(I.)`/`(II.)` di ayat
+awal tiap bagian. Dengan `"inline_pericopes": True`, `build_content.py`
+memanggil `textclean.expand_inline_pericopes()`: penanda dibuang dari teks
+ayat, ringkasan dipecah menjadi judul per bagian, dan posisi judul mengikuti
+penanda di ayat (rentang dari ringkasan hanya dipakai bila penandanya tidak
+ada). Hasilnya judul perikop TOBA tampil per bagian seperti TB, bukan satu
+ringkasan panjang di awal pasal.
 
 `build_content.py` juga membersihkan artefak judul dari sumber lewat
 `clean_pericope()`: sisa `( ; )` (TORAJA), penanda `!!-`/`!!...` (KSKK), dan
-kurung ter-escape `\(...\)` (SIMALUNGUN).
+placeholder `Sambatni` (SIMALUNGUN). `pericope_of()` mereset judul bawaan
+(`carry`) setiap kali berpindah kitab, sehingga judul buku sebelumnya tidak
+bocor ke buku berikutnya.
+
+### Artefak teks ayat (`textclean.py`)
+
+`scrape_version.py` dan `build_content.py` memakai `textclean.py` untuk
+membersihkan artefak yang tampil sebagai “karakter aneh”:
+
+| Artefak | Contoh | Perlakuan |
+|---|---|---|
+| Catatan sumber `<[...]>` / `<<...>>` | judul mazmur & kolofon KJV/NASB/NLT/NIV | dijadikan teks biasa (sebelumnya parser tag menyisakan `>`) |
+| `!!-`, `!!—` | TOBA, KSKK, JAWA2 | diganti em dash `—` |
+| Mojibake `Â`, `â€™`, `â€“`, `ï¿½` | MADURA, MILT, MSG | dikembalikan (`é`, `’`, `–`, dst.) |
+| `!!(........)` | ENDE | dibuang |
+| En dash dalam kata | KJV `us–ward`, `joint–heirs` | diganti hyphen |
+| `[[EMPTY]]`, `[KOSONG]`, `[[OMITTED TEXT]]` | versi Inggris, ENDE, SBDR | ayat tidak disajikan (dicatat `absent`) |
+| Penanda bagian `(I.)`, `(II.)` | TOBA | jadi judul perikop di ayat itu, penandanya dibuang dari teks |
+| Judul perikop menempel di ayat | SIMALUNGUN Why 13:1 | dibuang saat versi ber-`skip_pericopes` |
+
+Perubahan ini menaikkan nomor versi paket 24 terjemahan (KJV, NASB, NLT, NIV,
+NKJV, AMP, LEB, ESV, NRSV, NET, REB, GNB, ERV, MSG, KSKK, TOBA, JAWA2, MILT,
+MADURA, SBDR, ENDE, SB2010, SUNDA, SIMALUNGUN).
 
 **Hak cipta:** KJV, BBE, dan GWV relatif bebas; versi Inggris lain (NIV, ESV,
 NASB, NLT, NKJV, AMP, MSG, dll.) berhak cipta dan dilisensikan terbatas.

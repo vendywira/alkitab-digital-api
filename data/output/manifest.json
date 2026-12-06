@@ -20,6 +20,7 @@
     "name": "TB Alkitab Suara",
     "base_url": "https://media.sabda.org/alkitab_audio/tb_alkitabsuara",
     "karaoke_version": "tbsuara",
-    "has_timings": true
+    "has_timings": true,
+    "testaments": ["PL", "PB"]
   }
 }

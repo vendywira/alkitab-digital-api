@@ -23,6 +23,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import books
+import textclean
 import versions
 
 try:
@@ -44,6 +45,9 @@ _P_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S)
 _TITLE_RE = re.compile(
     r'class="paragraphtitle"[^>]*>(.*?)</span>', re.S
 )
+_TITLE_SPAN_RE = re.compile(
+    r'<span[^>]*class="paragraphtitle"[^>]*>.*?</span>', re.S
+)
 _VERSE_RE = re.compile(
     r'class="reftext"[^>]*>\s*<a\s+name=v(\d+)\b[^>]*>\d+</a>\s*</span>', re.S
 )
@@ -59,12 +63,17 @@ class ScrapeError(Exception):
 
 
 def _text(fragment: str) -> str:
+    # Catatan sumber berformat <<[ ... ]>> / <[ ... ]> diambil isinya; kalau
+    # tidak, _TAG_RE memakannya dan menyisakan ">" (mis. judul mazmur KJV).
+    fragment = textclean.notes_to_text(fragment)
     fragment = _BR_RE.sub(" ", fragment)
     fragment = _TAG_RE.sub("", fragment)
-    return _SPACE_RE.sub(" ", html_module.unescape(fragment)).strip()
+    text = html_module.unescape(fragment)
+    text = textclean.notes_to_text(text)
+    return _SPACE_RE.sub(" ", text).strip()
 
 
-def parse_chapter(html: str, omitted: list[int] | None = None):
+def parse_chapter(html: str, omitted: list[int] | None = None, version: str = ""):
     """Ambil (ayat, perikop) dari satu halaman pasal alkitab.mobi.
 
     Nomor ayat tanpa teks (ayat yang memang tidak ada di versi itu, mis.
@@ -78,8 +87,10 @@ def parse_chapter(html: str, omitted: list[int] | None = None):
     for block in _P_RE.findall(html):
         title = _TITLE_RE.search(block)
         if title:
-            pending_title = _text(title.group(1))
-            # Judul bisa berada di paragraf yang sama dengan ayat pertama.
+            pending_title = textclean.clean_text(version, _text(title.group(1)))
+            # Judul bisa berada di paragraf yang sama dengan ayat pertama;
+            # buang span judul agar tidak ikut menjadi teks ayat.
+            block = _TITLE_SPAN_RE.sub(" ", block)
             if not _VERSE_RE.search(block):
                 continue
         verse = _VERSE_RE.search(block)
@@ -87,7 +98,12 @@ def parse_chapter(html: str, omitted: list[int] | None = None):
             continue
         number = int(verse.group(1))
         body = block[verse.end():]
-        text = _text(body)
+        text = textclean.clean_text(version, _text(body))
+        if textclean.is_placeholder(text):
+            # Ayat hanya berisi penanda kosong dari sumber ([[EMPTY]], [KOSONG]).
+            if omitted is not None:
+                omitted.append(number)
+            continue
         if number in seen:
             raise ScrapeError(f"ayat {number} muncul lebih dari sekali")
         if not text:
@@ -143,7 +159,7 @@ def _load_chapter(version: str, book, chapter: int):
         if _RANGE_RE.search(html):
             raise ScrapeError("ayat gabungan (vN-M)")
         omitted = []
-        verses, pericopes = parse_chapter(html, omitted)
+        verses, pericopes = parse_chapter(html, omitted, version)
         if not verses:
             raise ScrapeError("tidak ada ayat")
         return chapter, verses, pericopes, omitted

@@ -27,8 +27,8 @@ KARAOKE_URL = "https://karaoke.sabda.org/chapter.php"
 # Hanya versi ini yang punya mp3 kualitas `mobile/`; versi lain (mis. ayt_ai)
 # hanya tersedia di `cd/`, jadi URL sumber dibiarkan apa adanya.
 MOBILE_AUDIO_VERSIONS = {
-    "tbsuara", "kjv", "bis", "bali", "madura", "makasar", "sunda",
-    "toraja", "karo", "simalungun", "sb2010",
+    "tbsuara", "kjv", "bis", "bali", "madura", "makasar",
+    "toraja", "karo", "simalungun", "sb2010", "jawa1981",
 }
 
 # Urutan kanonik 1-66 -> kode book karaoke SABDA.

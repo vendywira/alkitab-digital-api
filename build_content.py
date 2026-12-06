@@ -26,6 +26,7 @@ import sys
 import zipfile
 
 import books
+import textclean
 import versions
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -172,6 +173,11 @@ def build_translation(version: str, number: int, force: bool) -> dict:
     for book in books.BOOKS:
         order, name, testament, _filename, chapter_count = book
         chapters, pericopes = load_book(version, book)
+        if meta.get("inline_pericopes"):
+            # TOBA: ringkasan pasal "I. … 1-4. II. …" + penanda "(I.)" di ayat.
+            chapters, pericopes = textclean.expand_inline_pericopes(
+                chapters, pericopes
+            )
         if meta.get("skip_pericopes"):
             pericopes = {}
         pericope = pericope_of(chapters, pericopes, name, _filename)
@@ -184,7 +190,14 @@ def build_translation(version: str, number: int, force: bool) -> dict:
             ch = int(chapter)
             for rec in chapters[chapter]:
                 verse = int(rec["verse"])
-                text = (rec.get("text") or "").strip()
+                text = textclean.clean_text(version, (rec.get("text") or "").strip())
+                if meta.get("skip_pericopes"):
+                    # Judul perikop kadang menempel di teks ayat; perikop versi
+                    # ini memang dimatikan, jadi fragmen judulnya dibuang.
+                    text = textclean.strip_inline_pericope(text)
+                if textclean.is_placeholder(text):
+                    # Ayat penanda kosong dari sumber tidak perlu disajikan.
+                    continue
                 if not text:
                     sys.exit(f"GAGAL {version} {name} {ch}:{verse}: teks kosong")
                 rows.append(

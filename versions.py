@@ -20,6 +20,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/ayt-ai",
             "karaoke_version": "ayt_ai",
             "has_timings": True,
+            "testaments": ["PL", "PB"],
         },
     },
     "bis": {
@@ -32,6 +33,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/bis",
             "karaoke_version": "bis",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "tl": {
@@ -74,6 +76,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/shellabear",
             "karaoke_version": "sb2010",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "sbdr": {
@@ -96,32 +99,46 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/avb",
             "karaoke_version": "avb",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "jawa": {
         "name": "Alkitab Bahasa Jawa",
         "abbreviation": "JAWA",
         "language": "jv",
+        # Teks identik dengan edisi 1981 di karaoke (id `jawa1981`).
+        "audio": {
+            "id": "jawa1981",
+            "name": "Jawa 1981 Audio (PB)",
+            "base_url": "https://media.sabda.org/alkitab_audio/jawa_davar",
+            "karaoke_version": "jawa1981",
+            "has_timings": True,
+            "testaments": ["PB"],
+        },
     },
     "sunda": {
         "name": "Alkitab Bahasa Sunda",
         "abbreviation": "SUNDA",
         "language": "su",
-        "audio": {
-            "id": "sunda",
-            "name": "Sunda Audio (PB)",
-            "base_url": "https://media.sabda.org/alkitab_audio/sunda",
-            "karaoke_version": "sunda",
-            "has_timings": True,
-        },
+        # Tanpa audio: audio `sunda` di karaoke membaca terjemahan Sunda lain
+        # ("Sarsilahna Isa Al Masih..."), bukan teks SUNDA di katalog
+        # ("Ieu daptar karuhun-karuhun Yesus Kristus...").
     },
     "toba": {
         "name": "Alkitab Bahasa Batak Toba",
         "abbreviation": "TOBA",
         "language": "bbc",
-        # Sumber hanya punya ringkasan pasal (satu judul 60-257 karakter
-        # per pasal), bukan judul perikop per bagian.
-        "skip_pericopes": True,
+        # Ringkasan pasal memakai "I./II." diikuti rentang ayat, dan teks ayat
+        # diberi penanda yang sama; build memecahnya jadi judul per bagian.
+        "inline_pericopes": True,
+        "audio": {
+            "id": "toba",
+            "name": "Batak Toba Audio",
+            "base_url": "https://media.sabda.org/alkitab_audio/batak_toba",
+            "karaoke_version": "toba",
+            "has_timings": True,
+            "testaments": ["PL", "PB"],
+        },
     },
     "bali": {
         "name": "Alkitab Bahasa Bali",
@@ -135,6 +152,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/bali",
             "karaoke_version": "bali",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "av": {
@@ -147,6 +165,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/kjv",
             "karaoke_version": "kjv",
             "has_timings": True,
+            "testaments": ["PL", "PB"],
         },
     },
     "nkjv": {
@@ -254,6 +273,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/madura",
             "karaoke_version": "madura",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "bugis": {
@@ -271,6 +291,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/makasar",
             "karaoke_version": "makasar",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "toraja": {
@@ -283,6 +304,9 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/toraja",
             "karaoke_version": "toraja",
             "has_timings": True,
+            "testaments": ["PB"],
+            # Satu-satunya kitab PB yang punya audio: Matius (kanonik 40).
+            "books": [40],
         },
     },
     "karo": {
@@ -295,6 +319,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/batak_karo",
             "karaoke_version": "karo",
             "has_timings": True,
+            "testaments": ["PB"],
         },
     },
     "simalungun": {
@@ -307,6 +332,7 @@ VERSIONS = {
             "base_url": "https://media.sabda.org/alkitab_audio/batak_simalungun",
             "karaoke_version": "simalungun",
             "has_timings": True,
+            "testaments": ["PB"],
         },
         "skip_pericopes": True,
     },

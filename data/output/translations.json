@@ -80,7 +80,7 @@
         "name": "BIS Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/bis",
         "karaoke_version": "bis",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
@@ -112,11 +112,11 @@
         "language": "id"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T15:33:46+00:00",
-        "zip_url": "/api/download/alkitab_milt_v1.zip",
-        "zip_size": 2082967,
-        "zip_checksum": "sha256:92f2a94439f889a33465baa59b83528825db83b41767f7c39109381af6f5b33a",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:20+00:00",
+        "zip_url": "/api/download/alkitab_milt_v2.zip",
+        "zip_size": 2082942,
+        "zip_checksum": "sha256:d15ffd6d9ee2e11a4940f3bbf954e00ce0e770965c535a4077f36ee3005b17c6",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -166,11 +166,11 @@
         "language": "id"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T15:33:48+00:00",
-        "zip_url": "/api/download/alkitab_ende_v1.zip",
-        "zip_size": 2224492,
-        "zip_checksum": "sha256:634c5f565e3e3a5e1edef0090fc5c90395172a84e265e33034f560b9b2f62eca",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:12+00:00",
+        "zip_url": "/api/download/alkitab_ende_v2.zip",
+        "zip_size": 2224267,
+        "zip_checksum": "sha256:f35b9c6b3a7e82be0cd3bcb199097700b0e0b15754d5b017972989a6ed55e7cd",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -184,11 +184,11 @@
         "language": "id"
       },
       "content": {
-        "version": 4,
-        "last_updated": "2026-12-04T18:19:11+00:00",
-        "zip_url": "/api/download/alkitab_kskk_v4.zip",
-        "zip_size": 2144685,
-        "zip_checksum": "sha256:30257c18aa764290536a05e8672ec2c57d7804602877e5272ba0e31eb922d8a6",
+        "version": 5,
+        "last_updated": "2026-12-06T14:08:17+00:00",
+        "zip_url": "/api/download/alkitab_kskk_v5.zip",
+        "zip_size": 2143027,
+        "zip_checksum": "sha256:d99e93f89c8180036996369e65f8b52ce4ad43a165d693901e021a8ef0cecca1",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -202,11 +202,11 @@
         "language": "id"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T15:33:49+00:00",
-        "zip_url": "/api/download/alkitab_sb2010_v1.zip",
-        "zip_size": 2230880,
-        "zip_checksum": "sha256:e19eb3b25f9ae89c0994123eeefd79b0232d533342193fa7164d9af0ae38c331",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:28+00:00",
+        "zip_url": "/api/download/alkitab_sb2010_v2.zip",
+        "zip_size": 2230868,
+        "zip_checksum": "sha256:2d00057ec8632710c4a99cd1f7f553451203f86756738b1a0dac69292137e366",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -216,9 +216,8 @@
         "name": "SB2010 Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/shellabear",
         "karaoke_version": "sb2010",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
-          "PL",
           "PB"
         ]
       }
@@ -231,11 +230,11 @@
         "language": "id"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T15:33:50+00:00",
-        "zip_url": "/api/download/alkitab_sbdr_v1.zip",
-        "zip_size": 2065357,
-        "zip_checksum": "sha256:7929b3629b0ec8baa52e25d39e11bee4c3c5e13216fdb65e8c749c466d9f1d75",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:29+00:00",
+        "zip_url": "/api/download/alkitab_sbdr_v2.zip",
+        "zip_size": 2065227,
+        "zip_checksum": "sha256:6b169d1a2890517ac000a869781305f8aa9048b63576d54ad4855c2ab16f87fb",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -281,7 +280,7 @@
         "name": "AVB Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/avb",
         "karaoke_version": "avb",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PL",
           "PB"
@@ -304,7 +303,17 @@
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
-      "audio_packages": []
+      "audio_packages": [],
+      "audio": {
+        "id": "jawa1981",
+        "name": "Jawa 1981 Audio (PB)",
+        "base_url": "https://media.sabda.org/alkitab_audio/jawa_davar",
+        "karaoke_version": "jawa1981",
+        "has_timings": true,
+        "testaments": [
+          "PB"
+        ]
+      }
     },
     {
       "translation": {
@@ -314,25 +323,15 @@
         "language": "su"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T15:33:53+00:00",
-        "zip_url": "/api/download/alkitab_sunda_v1.zip",
-        "zip_size": 2107847,
-        "zip_checksum": "sha256:f04959e8c1ce785933c0654203e0263fb27e1c26aebec9428d5262b60e64b632",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:31+00:00",
+        "zip_url": "/api/download/alkitab_sunda_v2.zip",
+        "zip_size": 2107839,
+        "zip_checksum": "sha256:7c8bc8afa71b137a4e6546ede23e591d6fe03d345d770e95eed73670d0243b30",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
-      "audio_packages": [],
-      "audio": {
-        "id": "sunda",
-        "name": "Sunda Audio (PB)",
-        "base_url": "https://media.sabda.org/alkitab_audio/sunda",
-        "karaoke_version": "sunda",
-        "has_timings": false,
-        "testaments": [
-          "PB"
-        ]
-      }
+      "audio_packages": []
     },
     {
       "translation": {
@@ -342,15 +341,26 @@
         "language": "bbc"
       },
       "content": {
-        "version": 2,
-        "last_updated": "2026-12-04T17:25:54+00:00",
-        "zip_url": "/api/download/alkitab_toba_v2.zip",
-        "zip_size": 2045879,
-        "zip_checksum": "sha256:b08aaf401e885a9b7377184d6181fc5187fb0ad6899feb4a5f62cb7fffebae0e",
+        "version": 4,
+        "last_updated": "2026-12-06T15:55:55+00:00",
+        "zip_url": "/api/download/alkitab_toba_v4.zip",
+        "zip_size": 2213304,
+        "zip_checksum": "sha256:2114433caac73e0608543e4d6f5c7423e68d0fb13a4547ef8c7fc78dcb060024",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
-      "audio_packages": []
+      "audio_packages": [],
+      "audio": {
+        "id": "toba",
+        "name": "Batak Toba Audio",
+        "base_url": "https://media.sabda.org/alkitab_audio/batak_toba",
+        "karaoke_version": "toba",
+        "has_timings": true,
+        "testaments": [
+          "PL",
+          "PB"
+        ]
+      }
     },
     {
       "translation": {
@@ -374,7 +384,7 @@
         "name": "Bali Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/bali",
         "karaoke_version": "bali",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
@@ -388,11 +398,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:52+00:00",
-        "zip_url": "/api/download/alkitab_av_v1.zip",
-        "zip_size": 2001794,
-        "zip_checksum": "sha256:49b58a79ccf682230689155b2852463397289e98e5575ecb8b49910ad60912e2",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:11+00:00",
+        "zip_url": "/api/download/alkitab_av_v2.zip",
+        "zip_size": 2003018,
+        "zip_checksum": "sha256:9c15f5dcacd3b6c71e9974acf1030cd5fabe96ce066ef4ecb00aa879a6f5f1ec",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -417,11 +427,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:53+00:00",
-        "zip_url": "/api/download/alkitab_nkjv_v1.zip",
-        "zip_size": 1982325,
-        "zip_checksum": "sha256:d2d85916d5b25be3209e8344086f53da293576ed657eb02c28ff7a39aed7a0cb",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:24+00:00",
+        "zip_url": "/api/download/alkitab_nkjv_v2.zip",
+        "zip_size": 1983859,
+        "zip_checksum": "sha256:177dba191a98cf2b94a0a877df996f5fc066acef0abd9faef79ed07b4a084c14",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -435,11 +445,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:53+00:00",
-        "zip_url": "/api/download/alkitab_nasb_v1.zip",
-        "zip_size": 2002270,
-        "zip_checksum": "sha256:947b0afe978f3284f9b4081e122cd8c4d78ca1ffd7487109813ee84d3b1b7e78",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:22+00:00",
+        "zip_url": "/api/download/alkitab_nasb_v2.zip",
+        "zip_size": 2003631,
+        "zip_checksum": "sha256:e7600822a35ac2181f47cf49f15c9121bf8f4af88d8d399d24a567feba8dce02",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -453,11 +463,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:54+00:00",
-        "zip_url": "/api/download/alkitab_niv_v1.zip",
-        "zip_size": 1958845,
-        "zip_checksum": "sha256:dfb9ebd12c192023d62d90bccdc7c92cfe700dcfe1b353ce8ac5f4262b84dd3e",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:23+00:00",
+        "zip_url": "/api/download/alkitab_niv_v2.zip",
+        "zip_size": 1958616,
+        "zip_checksum": "sha256:67467cb5ef5ecf06ddedc8bef81e12c1b9bb9e798bbc5a877325a338dc5b190c",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -471,11 +481,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:55+00:00",
-        "zip_url": "/api/download/alkitab_esv_v1.zip",
-        "zip_size": 1943699,
-        "zip_checksum": "sha256:a3c74ca54983527bd54d72f69cf96d5c9829e786f8468ced597edc9f419fb906",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:14+00:00",
+        "zip_url": "/api/download/alkitab_esv_v2.zip",
+        "zip_size": 1943440,
+        "zip_checksum": "sha256:0b25ddec956187e738487c1d9d45fdc04083331151cbd28c70ce900fd35704e7",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -489,11 +499,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:55+00:00",
-        "zip_url": "/api/download/alkitab_nlt_v1.zip",
-        "zip_size": 2045021,
-        "zip_checksum": "sha256:bbe619e45070a75725757e9a837c1465af1fb5884493a9b31e21b6d4c66c6257",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:25+00:00",
+        "zip_url": "/api/download/alkitab_nlt_v2.zip",
+        "zip_size": 2046640,
+        "zip_checksum": "sha256:3dafe9f363b9cda516fadf614c242cea6e35cf1f8e42456e9ecbd969e8b8550f",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -507,11 +517,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:56+00:00",
-        "zip_url": "/api/download/alkitab_nrsv_v1.zip",
-        "zip_size": 1958006,
-        "zip_checksum": "sha256:67f5614bb6d4a009bcf3ef022745a982fa8beb7d747fcd8ccef4a8b1f4f63d9e",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:26+00:00",
+        "zip_url": "/api/download/alkitab_nrsv_v2.zip",
+        "zip_size": 1957661,
+        "zip_checksum": "sha256:787cbdf1a7d54c1afcb40b5a82ff0c762175f30ec94578b52c9f09ce08b1e6ba",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -543,11 +553,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:57+00:00",
-        "zip_url": "/api/download/alkitab_net_v1.zip",
-        "zip_size": 2140772,
-        "zip_checksum": "sha256:8c974ac531ec36089edf0b36f58d215541481c3cfea8a2fcc6b654fe9948406b",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:22+00:00",
+        "zip_url": "/api/download/alkitab_net_v2.zip",
+        "zip_size": 2140325,
+        "zip_checksum": "sha256:14740e8bde4d86d47a3bc3249ee918acb81c6d0e0cfafb669d3562708fbf1d82",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -561,11 +571,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:58+00:00",
-        "zip_url": "/api/download/alkitab_leb_v1.zip",
-        "zip_size": 1972070,
-        "zip_checksum": "sha256:3080d80f5c9150174ad36edb8e97699ac7c71e7858d9f9835ae0bae28d8a012b",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:18+00:00",
+        "zip_url": "/api/download/alkitab_leb_v2.zip",
+        "zip_size": 1971687,
+        "zip_checksum": "sha256:d74a58b4fcb1e9b444f3a481d0c76e47030ee0700b742a6e32b3f0324964ab49",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -579,11 +589,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:58+00:00",
-        "zip_url": "/api/download/alkitab_amp_v1.zip",
-        "zip_size": 2318666,
-        "zip_checksum": "sha256:72badf23dbe8ad4018e5f40b401d9fea8d6b06a032210285175079c2551f6917",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:10+00:00",
+        "zip_url": "/api/download/alkitab_amp_v2.zip",
+        "zip_size": 2318603,
+        "zip_checksum": "sha256:95654b502d7053a03d56d7605a409da89aa743b9cf4608e279537e7c46628bd5",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -597,11 +607,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:59+00:00",
-        "zip_url": "/api/download/alkitab_msg_v1.zip",
-        "zip_size": 2162173,
-        "zip_checksum": "sha256:7ce08776ed7f39dd98094c99a03db893652cfc7b6e213ddf7cad150bf7a622a2",
+        "version": 3,
+        "last_updated": "2026-12-06T14:14:28+00:00",
+        "zip_url": "/api/download/alkitab_msg_v3.zip",
+        "zip_size": 2162141,
+        "zip_checksum": "sha256:d325d4509dd014469725a09e99e59a204312084b6cf7ff34feb0375a2b1448f7",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -615,11 +625,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:13:59+00:00",
-        "zip_url": "/api/download/alkitab_gnb_v1.zip",
-        "zip_size": 2087796,
-        "zip_checksum": "sha256:b28839b67ea0e3f832662b35fdfeace8705ab1bdf519a6e443557bf34c6bfa50",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:15+00:00",
+        "zip_url": "/api/download/alkitab_gnb_v2.zip",
+        "zip_size": 2087209,
+        "zip_checksum": "sha256:7191d53f088801d3f9cb09dd38b16166eb4c7e0789545caa0c30e2691698383e",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -669,11 +679,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:14:01+00:00",
-        "zip_url": "/api/download/alkitab_erv_v1.zip",
-        "zip_size": 2192017,
-        "zip_checksum": "sha256:cafe8fc50574e0fd5dec643d1fd817d66c5653a4ccc3c1383a2ebfa32eceb09b",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:13+00:00",
+        "zip_url": "/api/download/alkitab_erv_v2.zip",
+        "zip_size": 2191675,
+        "zip_checksum": "sha256:77faa1973e51ec2b87d097ffd22051ac63d2c345acc9fa633c9accd2febf2e6d",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -705,11 +715,11 @@
         "language": "en"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:14:02+00:00",
-        "zip_url": "/api/download/alkitab_reb_v1.zip",
-        "zip_size": 2098660,
-        "zip_checksum": "sha256:08927bf8c3b72c84229fe867f3ec9c8a85e15a4062d1b62e07f6458c87ed5907",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:27+00:00",
+        "zip_url": "/api/download/alkitab_reb_v2.zip",
+        "zip_size": 2097016,
+        "zip_checksum": "sha256:397db781b60e7eae06e3441d15311c88bb210705eb629f7fda69e30c5b031131",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -741,11 +751,11 @@
         "language": "jv"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:56:50+00:00",
-        "zip_url": "/api/download/alkitab_jawa2_v1.zip",
-        "zip_size": 2163163,
-        "zip_checksum": "sha256:88cd710f9bee9d1cadaeb8d4d09e74bc66cf58b2b51f7972bea656920e1ada3e",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:16+00:00",
+        "zip_url": "/api/download/alkitab_jawa2_v2.zip",
+        "zip_size": 2163162,
+        "zip_checksum": "sha256:c70f6a9bf7e8aa97af6f4663d4174f9841ce43c4145a4126947086770063b1a6",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -759,11 +769,11 @@
         "language": "mad"
       },
       "content": {
-        "version": 1,
-        "last_updated": "2026-12-04T16:56:51+00:00",
-        "zip_url": "/api/download/alkitab_madura_v1.zip",
-        "zip_size": 2119267,
-        "zip_checksum": "sha256:b983cdd745820437061d640d797f4137453c3527fab9c8e5b34fa985b06fb776",
+        "version": 2,
+        "last_updated": "2026-12-06T14:08:19+00:00",
+        "zip_url": "/api/download/alkitab_madura_v2.zip",
+        "zip_size": 2119220,
+        "zip_checksum": "sha256:83db1ca46d1935bba3a66dc8c21e67b86529c1617f98cc725bcdd3adfaf0cd37",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -773,7 +783,7 @@
         "name": "Madura Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/madura",
         "karaoke_version": "madura",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
@@ -819,7 +829,7 @@
         "name": "Makasar Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/makasar",
         "karaoke_version": "makasar",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
@@ -847,9 +857,12 @@
         "name": "Toraja Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/toraja",
         "karaoke_version": "toraja",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
+        ],
+        "books": [
+          40
         ]
       }
     },
@@ -875,7 +888,7 @@
         "name": "Batak Karo Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/batak_karo",
         "karaoke_version": "karo",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
@@ -889,11 +902,11 @@
         "language": "bts"
       },
       "content": {
-        "version": 5,
-        "last_updated": "2026-12-04T18:20:21+00:00",
-        "zip_url": "/api/download/alkitab_simalungun_v5.zip",
-        "zip_size": 2028963,
-        "zip_checksum": "sha256:003f6cd57d3f3cfd6f4c3d0b067f63743f98655fd8a277c182d50c59e237df9e",
+        "version": 7,
+        "last_updated": "2026-12-06T14:12:04+00:00",
+        "zip_url": "/api/download/alkitab_simalungun_v7.zip",
+        "zip_size": 2028941,
+        "zip_checksum": "sha256:f46057d52acf7084d730304c5280c5a653571af344be95dbf0c66c13b130e345",
         "db_filename": "alkitab_content.db",
         "db_schema_version": 2
       },
@@ -903,7 +916,7 @@
         "name": "Batak Simalungun Audio (PB)",
         "base_url": "https://media.sabda.org/alkitab_audio/batak_simalungun",
         "karaoke_version": "simalungun",
-        "has_timings": false,
+        "has_timings": true,
         "testaments": [
           "PB"
         ]
