@@ -211,6 +211,7 @@ def _verse_payload(translation, book_order, chapter, verse):
         "book": {
             "order": book_order,
             "name": book_name,
+            "slug": book_slug(book_order),
             "abbr": (raw.get("abbr") or "").strip(),
         },
         "chapter": chapter,
@@ -227,7 +228,7 @@ def _verse_payload(translation, book_order, chapter, verse):
 
 
 def _share_url(translation, book_order, chapter, verse):
-    return f"/{translation}/{book_order}/{chapter}/{verse}"
+    return f"/{translation}/{book_slug(book_order)}/{chapter}/{verse}"
 
 
 # --- Tafsiran ayat: sumber SABDA, tanpa database ----------------------------
@@ -358,7 +359,11 @@ def _commentary_payload(book_order, chapter, verse):
     _, book_name, _, _, _ = books.BOOKS[book_order - 1]
     payload = {
         "reference": f"{book_name} {chapter}:{verse}",
-        "book": {"order": book_order, "name": book_name},
+        "book": {
+            "order": book_order,
+            "name": book_name,
+            "slug": book_slug(book_order),
+        },
         "chapter": chapter,
         "verse": verse,
         "blocks": blocks,
@@ -370,22 +375,37 @@ def _commentary_payload(book_order, chapter, verse):
     return payload
 
 
+_SLUG_TO_ORDER = {code.lower(): i + 1 for i, code in enumerate(BOOK_CODES)}
+
+
+def book_order(value):
+    """Nomor kitab dari angka 1-66 atau slug (`yoh`, `mzm`, `1sa`)."""
+    raw = str(value or "").strip()
+    if raw.isdigit():
+        return int(raw)
+    return _SLUG_TO_ORDER.get(raw.lower(), 0)
+
+
+def book_slug(book_order_value):
+    return BOOK_CODES[book_order_value - 1].lower()
+
+
 def _reference_args():
     """Query book/chapter/verse yang valid, atau abort 400."""
+    book_order_value = book_order(request.args.get("book", ""))
     try:
-        book_order = int(request.args.get("book", ""))
         chapter = int(request.args.get("chapter", ""))
         verse = int(request.args.get("verse", ""))
     except (TypeError, ValueError):
         abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
-    if not 1 <= book_order <= len(books.BOOKS):
+    if not 1 <= book_order_value <= len(books.BOOKS):
         abort(400, description="Nomor kitab di luar jangkauan.")
-    chapters = books.BOOKS[book_order - 1][4]
+    chapters = books.BOOKS[book_order_value - 1][4]
     if not 1 <= chapter <= chapters:
         abort(400, description="Nomor pasal di luar jangkauan.")
     if verse < 1:
         abort(400, description="Nomor ayat tidak valid.")
-    return book_order, chapter, verse
+    return book_order_value, chapter, verse
 
 
 def _translation_id(entry):
@@ -506,14 +526,11 @@ def get_verse():
     translation = str(request.args.get("translation", "tb")).strip().lower()
     if not _TRANSLATION_RE.fullmatch(translation):
         abort(400, description="Kode terjemahan tidak valid.")
+    book_order_value, chapter, verse = _reference_args()
     try:
-        book_order = int(request.args.get("book", ""))
-        chapter = int(request.args.get("chapter", ""))
-        verse = int(request.args.get("verse", ""))
-    except (TypeError, ValueError):
-        abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
-    try:
-        payload = _verse_payload(translation, book_order, chapter, verse)
+        payload = _verse_payload(
+            translation, book_order_value, chapter, verse
+        )
     except ValueError as e:
         abort(400, description=str(e))
     except LookupError as e:
@@ -521,7 +538,7 @@ def get_verse():
     except Exception:
         abort(502, description="SABDA tidak bisa dihubungi.")
     payload["share_url"] = APP_URL + _share_url(
-        translation, book_order, chapter, verse
+        translation, book_order_value, chapter, verse
     )
     return jsonify(payload)
 

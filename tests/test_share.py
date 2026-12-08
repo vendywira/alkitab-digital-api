@@ -30,7 +30,7 @@ class ShareApiTest(unittest.TestCase):
         self.assertEqual(data["translation"]["abbreviation"], "TB")
         self.assertEqual(data["book"]["name"], "Yohanes")
         self.assertEqual(
-            data["share_url"], "https://alkitabdigital.my.id/tb/43/3/16"
+            data["share_url"], "https://alkitabdigital.my.id/tb/yoh/3/16"
         )
         self.assertEqual(fetch.call_count, 1)
 
@@ -44,10 +44,24 @@ class ShareApiTest(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 400)
 
+    @mock.patch.object(server, "_sabda_verse", return_value=VERSE)
+    def test_accepts_book_slug(self, _):
+        data = self.client.get(
+            "/api/verse?translation=tb&book=Yoh&chapter=3&verse=16"
+        ).get_json()
+        self.assertEqual(data["book"]["order"], 43)
+        self.assertEqual(data["book"]["slug"], "yoh")
+
+        data = self.client.get(
+            "/api/verse?translation=tb&book=1sa&chapter=1&verse=1"
+        ).get_json()
+        self.assertEqual(data["book"]["order"], 9)
+
     def test_invalid_book_and_chapter(self):
         for query in (
             "book=0&chapter=1&verse=1",
             "book=67&chapter=1&verse=1",
+            "book=xyz&chapter=1&verse=1",
             "book=43&chapter=22&verse=1",
             "book=43&chapter=3&verse=0",
         ):
@@ -92,7 +106,7 @@ class ShareApiTest(unittest.TestCase):
             "/api/verse?translation=ayt&book=1&chapter=1&verse=1"
         ).get_json()
         self.assertEqual(
-            data["share_url"], "https://alkitabdigital.my.id/ayt/1/1/1"
+            data["share_url"], "https://alkitabdigital.my.id/ayt/kej/1/1"
         )
 
 
