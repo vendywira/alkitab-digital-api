@@ -6,6 +6,7 @@ import json
 import os
 import re
 import ssl
+import time
 import urllib.request
 
 try:
@@ -16,6 +17,9 @@ except ImportError:  # server dengan CA bundle sistem
     _SSL_CONTEXT = ssl.create_default_context()
 
 from flask import Flask, abort, jsonify, request, send_from_directory
+
+import books
+import versions
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "data", "output")
@@ -86,6 +90,143 @@ def fetch_audio_page(url):
     )
     with urllib.request.urlopen(req, timeout=20, context=_SSL_CONTEXT) as resp:
         return resp.read().decode("utf-8", "replace")
+
+
+# --- Bagikan ayat: sumber SABDA, tanpa database -----------------------------
+#
+# Teks ayat diambil on-demand dari MCP resmi SABDA (JSON-RPC di atas HTTP).
+# Backend tidak menyimpan Alkitab; yang disimpan hanya cache kecil di memori
+# supaya crawler media sosial yang menembak URL yang sama tidak membanjiri
+# SABDA.
+
+SABDA_MCP_URL = "https://mcp.sabda.org/alkitab/"
+SHARE_CACHE_TTL = 6 * 3600
+SHARE_CACHE_MAX = 1000
+_share_cache = {}
+
+_TRANSLATION_RE = re.compile(r"[a-z0-9_]{1,16}")
+
+
+def _sabda_rpc(method, params):
+    body = json.dumps(
+        {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        SABDA_MCP_URL,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "Mozilla/5.0 (compatible; alkitab-share)",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10, context=_SSL_CONTEXT) as resp:
+        raw = resp.read().decode("utf-8", "replace")
+        content_type = resp.headers.get("Content-Type", "")
+    # Server boleh memilih SSE; ambil event `data:` terakhir.
+    if "text/event-stream" in content_type:
+        lines = [ln[5:].strip() for ln in raw.splitlines() if ln.startswith("data:")]
+        raw = lines[-1] if lines else "{}"
+    return json.loads(raw)
+
+
+def _sabda_verse(book_order, chapter, verse, translation):
+    """Teks satu ayat dari SABDA. LookupError = ayat/terjemahan tidak ada."""
+    payload = _sabda_rpc(
+        "tools/call",
+        {
+            "name": "get_bible_verse",
+            "arguments": {
+                "book": BOOK_CODES[book_order - 1],
+                "chapter": chapter,
+                "verse": verse,
+                "translation": translation,
+            },
+        },
+    )
+    result = payload.get("result") or {}
+    data = result.get("structuredContent") or {}
+    # SABDA diam-diam mengembalikan ayat 1 kalau nomor ayat di luar batas pasal.
+    raw = data.get("raw") or {}
+    try:
+        clamped = (
+            int(raw.get("chapter", chapter)) != chapter
+            or int(raw.get("verse", verse)) != verse
+        )
+    except (TypeError, ValueError):
+        clamped = False
+    if clamped:
+        raise LookupError("Ayat tidak ditemukan.")
+    if result.get("isError") or not str(data.get("text") or "").strip():
+        message = ""
+        for item in result.get("content") or []:
+            message = str(item.get("text") or "")
+            break
+        raise LookupError(message or "Ayat tidak ditemukan di SABDA.")
+    return data
+
+
+def _translation_meta(translation):
+    """Metadata terjemahan; TB tidak ada di VERSIONS (default manifest)."""
+    meta = versions.VERSIONS.get(translation)
+    if meta:
+        return meta
+    for item in _catalogue():
+        if _translation_id(item) == translation:
+            return item.get("translation") or None
+    return None
+
+
+def _verse_payload(translation, book_order, chapter, verse):
+    """Validasi + ambil ayat (dengan cache). ValueError = input salah."""
+    meta = _translation_meta(translation)
+    if meta is None:
+        raise ValueError("Terjemahan tidak dikenal.")
+    if not 1 <= book_order <= len(books.BOOKS):
+        raise ValueError("Nomor kitab di luar jangkauan.")
+    _, book_name, _, _, chapters = books.BOOKS[book_order - 1]
+    if not 1 <= chapter <= chapters:
+        raise ValueError("Nomor pasal di luar jangkauan.")
+    if verse < 1:
+        raise ValueError("Nomor ayat tidak valid.")
+
+    key = (translation, book_order, chapter, verse)
+    now = time.time()
+    hit = _share_cache.get(key)
+    if hit and now - hit[0] < SHARE_CACHE_TTL:
+        return hit[1]
+
+    data = _sabda_verse(book_order, chapter, verse, translation)
+    raw = data.get("raw") or {}
+    bible = (raw.get("bible") or {}).get(translation) or {}
+    copyright_text = ((bible.get("copyright") or {}).get("text") or "").strip()
+    payload = {
+        "translation": {
+            "id": translation,
+            "name": meta["name"],
+            "abbreviation": meta["abbreviation"],
+            "language": meta["language"],
+        },
+        "book": {
+            "order": book_order,
+            "name": book_name,
+            "abbr": (raw.get("abbr") or "").strip(),
+        },
+        "chapter": chapter,
+        "verse": verse,
+        "reference": data.get("reference") or f"{book_name} {chapter}:{verse}",
+        "text": str(data["text"]).strip(),
+        "copyright": copyright_text or "SABDAweb",
+        "source": "https://alkitab.sabda.org",
+    }
+    if len(_share_cache) >= SHARE_CACHE_MAX:
+        _share_cache.clear()
+    _share_cache[key] = (now, payload)
+    return payload
+
+
+def _share_url(translation, book_order, chapter, verse):
+    return f"/{translation}/{book_order}/{chapter}/{verse}"
 
 
 def _translation_id(entry):
@@ -197,6 +338,33 @@ def download_zip(filename):
         abort(404, description="File tidak ditemukan.")
     return send_from_directory(OUTPUT_DIR, filename, as_attachment=True)
 
+
+# Halaman berbagi ada di situs PWA (statis) dan memanggil endpoint ini.
+APP_URL = "https://alkitabdigital.my.id"
+
+@app.route("/api/verse", methods=["GET"])
+def get_verse():
+    translation = str(request.args.get("translation", "tb")).strip().lower()
+    if not _TRANSLATION_RE.fullmatch(translation):
+        abort(400, description="Kode terjemahan tidak valid.")
+    try:
+        book_order = int(request.args.get("book", ""))
+        chapter = int(request.args.get("chapter", ""))
+        verse = int(request.args.get("verse", ""))
+    except (TypeError, ValueError):
+        abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
+    try:
+        payload = _verse_payload(translation, book_order, chapter, verse)
+    except ValueError as e:
+        abort(400, description=str(e))
+    except LookupError as e:
+        abort(404, description=str(e))
+    except Exception:
+        abort(502, description="SABDA tidak bisa dihubungi.")
+    payload["share_url"] = APP_URL + _share_url(
+        translation, book_order, chapter, verse
+    )
+    return jsonify(payload)
 
 @app.route("/api/health", methods=["GET"])
 def health():

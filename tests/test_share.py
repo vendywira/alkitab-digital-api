@@ -1,0 +1,100 @@
+import unittest
+from unittest import mock
+
+import app as server
+
+VERSE = {
+    "reference": "Yohanes 3:16",
+    "abbr": "Yoh",
+    "requested_translation": "tb",
+    "translation": "TB",
+    "text": "Karena begitu besar kasih Allah akan dunia ini.",
+    "raw": {"bible": {"tb": {"copyright": {"text": "SABDAweb"}}}},
+}
+
+
+class ShareApiTest(unittest.TestCase):
+    def setUp(self):
+        server.app.config["TESTING"] = True
+        self.client = server.app.test_client()
+        server._share_cache.clear()
+
+    @mock.patch.object(server, "_sabda_verse", return_value=VERSE)
+    def test_verse_json(self, fetch):
+        resp = self.client.get(
+            "/api/verse?translation=tb&book=43&chapter=3&verse=16"
+        )
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertEqual(data["reference"], "Yohanes 3:16")
+        self.assertEqual(data["translation"]["abbreviation"], "TB")
+        self.assertEqual(data["book"]["name"], "Yohanes")
+        self.assertEqual(
+            data["share_url"], "https://alkitabdigital.my.id/tb/43/3/16"
+        )
+        self.assertEqual(fetch.call_count, 1)
+
+        # Ayat yang sama dilayani dari cache, bukan dari SABDA lagi.
+        self.client.get("/api/verse?translation=tb&book=43&chapter=3&verse=16")
+        self.assertEqual(fetch.call_count, 1)
+
+    def test_invalid_translation(self):
+        resp = self.client.get(
+            "/api/verse?translation=xx&book=43&chapter=3&verse=16"
+        )
+        self.assertEqual(resp.status_code, 400)
+
+    def test_invalid_book_and_chapter(self):
+        for query in (
+            "book=0&chapter=1&verse=1",
+            "book=67&chapter=1&verse=1",
+            "book=43&chapter=22&verse=1",
+            "book=43&chapter=3&verse=0",
+        ):
+            resp = self.client.get(f"/api/verse?translation=tb&{query}")
+            self.assertEqual(resp.status_code, 400, query)
+
+    @mock.patch.object(server, "_sabda_verse", side_effect=LookupError("tidak ada"))
+    def test_verse_not_found(self, _):
+        resp = self.client.get(
+            "/api/verse?translation=tb&book=43&chapter=3&verse=99"
+        )
+        self.assertEqual(resp.status_code, 404)
+
+    def test_rejects_sabda_clamped_verse(self):
+        # SABDA mengembalikan ayat 1 untuk nomor ayat di luar batas pasal.
+        clamped = {
+            "result": {
+                "isError": False,
+                "structuredContent": {
+                    "reference": "Yohanes 3:1",
+                    "text": "Adalah seorang Farisi...",
+                    "raw": {"chapter": "3", "verse": "1"},
+                },
+            }
+        }
+        with mock.patch.object(server, "_sabda_rpc", return_value=clamped):
+            resp = self.client.get(
+                "/api/verse?translation=tb&book=43&chapter=3&verse=99"
+            )
+        self.assertEqual(resp.status_code, 404)
+
+    @mock.patch.object(server, "_sabda_verse", side_effect=OSError("down"))
+    def test_upstream_error(self, _):
+        resp = self.client.get(
+            "/api/verse?translation=tb&book=43&chapter=3&verse=16"
+        )
+        self.assertEqual(resp.status_code, 502)
+
+    @mock.patch.object(server, "_sabda_verse", return_value=VERSE)
+    def test_share_url_points_to_pwa_site(self, _):
+        data = self.client.get(
+            "/api/verse?translation=ayt&book=1&chapter=1&verse=1"
+        ).get_json()
+        self.assertEqual(
+            data["share_url"], "https://alkitabdigital.my.id/ayt/1/1/1"
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,11 +1,13 @@
 # alkitab-api
 
-Backend Flask untuk aplikasi Alkitab PWA. Tugasnya cuma satu: menyajikan
-`manifest.json` + satu file ZIP berisi `alkitab_content.db` (SQLite) yang diunduh
+Backend Flask untuk aplikasi Alkitab PWA. Tugas utamanya menyajikan
+`manifest.json` + file ZIP berisi `alkitab_content.db` (SQLite) yang diunduh
 sekali oleh aplikasi, lalu semua pencarian ayat jalan lokal di HP.
 
-Tidak ada endpoint per-ayat, tidak ada pencarian server-side, tidak ada auto-rebuild
-dari HTTP. Kontrak lengkapnya: `../alkitab-pwa/docs/backend.md`.
+Satu-satunya endpoint per-ayat adalah tautan berbagi (`/api/verse` dan `/s/...`):
+teks diambil on-demand dari API SABDA, tidak disimpan di database. Tidak ada
+pencarian server-side, tidak ada auto-rebuild dari HTTP. Kontrak lengkapnya:
+`../alkitab-pwa/docs/backend.md`.
 
 ---
 
@@ -13,7 +15,7 @@ dari HTTP. Kontrak lengkapnya: `../alkitab-pwa/docs/backend.md`.
 
 ```
 alkitab-api/
-  app.py                 # server Flask (3 endpoint)
+  app.py                 # server Flask (beberapa endpoint, kontrak di backend.md)
   passenger_wsgi.py      # entry point cPanel/Passenger
   requirements.txt       # Flask saja
   .htaccess              # blokir akses web ke script & sumber
