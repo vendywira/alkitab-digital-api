@@ -8,6 +8,7 @@ import re
 import ssl
 import time
 import urllib.request
+from html.parser import HTMLParser
 
 try:
     import certifi
@@ -229,6 +230,164 @@ def _share_url(translation, book_order, chapter, verse):
     return f"/{translation}/{book_order}/{chapter}/{verse}"
 
 
+# --- Tafsiran ayat: sumber SABDA, tanpa database ----------------------------
+
+_commentary_cache = {}
+COMMENTARY_CACHE_MAX = 200
+
+
+class _CommentaryParser(HTMLParser):
+    """HTML tafsiran SABDA -> blok terstruktur.
+
+    Semua daftar di sumber memakai `<ul type="none">`, jadi item bukan butir:
+    penomoran (I., (1), a.) sudah ada di teks dan indentasi menyimpan tingkat
+    outline. Parser menyimpan keduanya: `type` (heading/teks) dan `depth`.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self._depth = 0
+        self._current = None
+        self._skip = 0
+
+    def _flush(self):
+        if self._current is None:
+            return
+        text = re.sub(r"\s+", " ", self._current["text"]).strip()
+        # Sumber kadang kehilangan huruf penanda ("a.", "b.") dan menyisakan
+        # ". " di awal; penomoran lain (I., (1), [1]) dibiarkan apa adanya.
+        text = re.sub(r"^\.\s+", "", text)
+        if text:
+            self.blocks.append(
+                {
+                    "type": self._current["type"],
+                    "text": text,
+                    "depth": self._current["depth"],
+                }
+            )
+        self._current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self._skip += 1
+        elif tag == "ul" or tag == "ol":
+            self._flush()
+            self._depth += 1
+        elif tag == "li":
+            self._flush()
+            self._current = {
+                "type": "text",
+                "depth": max(0, self._depth - 1),
+                "text": "",
+            }
+        elif tag == "h3":
+            self._flush()
+            self._current = {"type": "heading", "depth": 0, "text": ""}
+        elif tag == "br":
+            if self._current is not None:
+                self._current["text"] += " "
+        elif tag in ("p", "div", "blockquote"):
+            self._flush()
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self._skip = max(0, self._skip - 1)
+        elif tag == "ul" or tag == "ol":
+            self._flush()
+            self._depth = max(0, self._depth - 1)
+        elif tag in ("li", "h3", "p", "div", "blockquote"):
+            self._flush()
+
+    def handle_data(self, data):
+        if self._skip:
+            return
+        if self._current is None:
+            if not data.strip():
+                return
+            self._current = {
+                "type": "text",
+                "depth": max(0, self._depth - 1),
+                "text": "",
+            }
+        self._current["text"] += data
+
+
+def html_to_blocks(fragment):
+    parser = _CommentaryParser()
+    parser.feed(fragment)
+    parser.close()
+    parser._flush()
+    return parser.blocks
+
+
+def _commentary_blocks(book_order, chapter, verse):
+    """Blok tafsiran satu ayat. LookupError = tidak ada tafsiran."""
+    _, book_name, _, _, _ = books.BOOKS[book_order - 1]
+    payload = _sabda_rpc(
+        "tools/call",
+        {
+            "name": "get_commentary",
+            "arguments": {"reference": f"{book_name} {chapter}:{verse}"},
+        },
+    )
+    result = payload.get("result") or {}
+    data = result.get("structuredContent") or {}
+    notes = []
+    for source in ((data.get("raw") or {}).get("text") or {}).get("results", {}).values():
+        inner = (source.get("data") or {}).get("results") or {}
+        for verse_id, item in inner.items():
+            note = (
+                ((item.get("res") or {}).get(verse_id) or {}).get("texts") or {}
+            ).get("note") or ""
+            if note.strip():
+                notes.append(note)
+    blocks = html_to_blocks("\n".join(notes))
+    if not blocks:
+        raise LookupError("Tafsiran tidak ditemukan.")
+    return blocks
+
+
+def _commentary_payload(book_order, chapter, verse):
+    key = (book_order, chapter, verse)
+    now = time.time()
+    hit = _commentary_cache.get(key)
+    if hit and now - hit[0] < SHARE_CACHE_TTL:
+        return hit[1]
+    blocks = _commentary_blocks(book_order, chapter, verse)
+    _, book_name, _, _, _ = books.BOOKS[book_order - 1]
+    payload = {
+        "reference": f"{book_name} {chapter}:{verse}",
+        "book": {"order": book_order, "name": book_name},
+        "chapter": chapter,
+        "verse": verse,
+        "blocks": blocks,
+        "source": "https://alkitab.sabda.org",
+    }
+    if len(_commentary_cache) >= COMMENTARY_CACHE_MAX:
+        _commentary_cache.clear()
+    _commentary_cache[key] = (now, payload)
+    return payload
+
+
+def _reference_args():
+    """Query book/chapter/verse yang valid, atau abort 400."""
+    try:
+        book_order = int(request.args.get("book", ""))
+        chapter = int(request.args.get("chapter", ""))
+        verse = int(request.args.get("verse", ""))
+    except (TypeError, ValueError):
+        abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
+    if not 1 <= book_order <= len(books.BOOKS):
+        abort(400, description="Nomor kitab di luar jangkauan.")
+    chapters = books.BOOKS[book_order - 1][4]
+    if not 1 <= chapter <= chapters:
+        abort(400, description="Nomor pasal di luar jangkauan.")
+    if verse < 1:
+        abort(400, description="Nomor ayat tidak valid.")
+    return book_order, chapter, verse
+
+
 def _translation_id(entry):
     translation = entry.get("translation") or {}
     return str(translation.get("id", "")).strip().lower()
@@ -364,6 +523,17 @@ def get_verse():
     payload["share_url"] = APP_URL + _share_url(
         translation, book_order, chapter, verse
     )
+    return jsonify(payload)
+
+@app.route("/api/commentary", methods=["GET"])
+def get_commentary():
+    book_order, chapter, verse = _reference_args()
+    try:
+        payload = _commentary_payload(book_order, chapter, verse)
+    except LookupError as e:
+        abort(404, description=str(e))
+    except Exception:
+        abort(502, description="SABDA tidak bisa dihubungi.")
     return jsonify(payload)
 
 @app.route("/api/health", methods=["GET"])
