@@ -394,6 +394,64 @@ def _commentary_payload(book_order, chapter, verse):
     return payload
 
 
+def _commentary_section_reference(book_name, chapter, start, end):
+    span = f"{start}\u2013{end}" if end != start else f"{start}"
+    return f"{book_name} {chapter}:{span}"
+
+
+def _commentary_range_payload(book_order, chapter, verse, verse_end):
+    """Tafsiran rentang, digabung per perikop.
+
+    SABDA tidak mengirim catatan untuk referensi rentang, jadi tiap ayat diambil
+    sendiri (cache per ayat dipakai ulang) lalu catatan yang identik digabung.
+    Ayat tanpa tafsiran dilewati; gagal semua = LookupError.
+    """
+    _, book_name, _, _, _ = books.BOOKS[book_order - 1]
+    sections = []
+    previous = None
+    for number in range(verse, verse_end + 1):
+        try:
+            item = _commentary_payload(book_order, chapter, number)
+        except LookupError:
+            previous = None
+            continue
+        blocks = item["blocks"]
+        if sections and previous == number - 1 and sections[-1]["blocks"] == blocks:
+            sections[-1]["verse_end"] = number
+            sections[-1]["reference"] = _commentary_section_reference(
+                book_name, chapter, sections[-1]["verse"], number
+            )
+        else:
+            sections.append(
+                {
+                    "reference": _commentary_section_reference(
+                        book_name, chapter, number, number
+                    ),
+                    "verse": number,
+                    "verse_end": number,
+                    "blocks": blocks,
+                }
+            )
+        previous = number
+    if not sections:
+        raise LookupError("Tafsiran tidak ditemukan.")
+    return {
+        "reference": _commentary_section_reference(
+            book_name, chapter, verse, verse_end
+        ),
+        "book": {
+            "order": book_order,
+            "name": book_name,
+            "slug": book_slug(book_order),
+        },
+        "chapter": chapter,
+        "verse": verse,
+        "verse_end": verse_end,
+        "sections": sections,
+        "source": "https://alkitab.sabda.org",
+    }
+
+
 _SLUG_TO_ORDER = {code.lower(): i + 1 for i, code in enumerate(BOOK_CODES)}
 
 
@@ -578,9 +636,15 @@ def get_verse():
 
 @app.route("/api/commentary", methods=["GET"])
 def get_commentary():
-    book_order, chapter, verse, _ = _reference_args()
+    book_order, chapter, verse, verse_end = _reference_args(ranges=True)
     try:
-        payload = _commentary_payload(book_order, chapter, verse)
+        payload = (
+            _commentary_payload(book_order, chapter, verse)
+            if verse_end == verse
+            else _commentary_range_payload(
+                book_order, chapter, verse, verse_end
+            )
+        )
     except LookupError as e:
         abort(404, description=str(e))
     except Exception:
