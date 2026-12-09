@@ -99,8 +99,14 @@ class CommentaryApiTest(unittest.TestCase):
         self.assertNotIn("text", data)
 
         # Cache: ayat sama tidak memanggil SABDA lagi.
-        self.client.get("/api/commentary?book=43&chapter=3&verse=16")
+        again = self.client.get("/api/commentary?book=43&chapter=3&verse=16")
         self.assertEqual(rpc_call.call_count, 1)
+        self.assertIn("max-age", again.headers["Cache-Control"])
+        cached = self.client.get(
+            "/api/commentary?book=43&chapter=3&verse=16",
+            headers={"If-None-Match": again.headers["ETag"]},
+        )
+        self.assertEqual(cached.status_code, 304)
 
     @mock.patch.object(server, "_sabda_rpc", return_value=rpc(note=""))
     def test_empty_commentary(self, _):
@@ -156,6 +162,10 @@ class CommentaryApiTest(unittest.TestCase):
         self.assertEqual(first["blocks"][0]["text"], "Percakapan dengan Nikodemus")
         self.assertEqual(second["reference"], "Kejadian 1:3")
         self.assertEqual(second["blocks"][0]["text"], "Penciptaan Hari Pertama")
+        self.assertEqual(rpc_call.call_count, 3)
+
+        # Rentang yang sama memakai cache gabungan, bukan menghitung ulang.
+        self.client.get("/api/commentary?book=1&chapter=1&verse=1-3")
         self.assertEqual(rpc_call.call_count, 3)
 
     @mock.patch.object(server, "_sabda_rpc")

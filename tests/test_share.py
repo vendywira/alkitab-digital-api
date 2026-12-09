@@ -38,6 +38,16 @@ class ShareApiTest(unittest.TestCase):
         self.client.get("/api/verse?translation=tb&book=43&chapter=3&verse=16")
         self.assertEqual(fetch.call_count, 1)
 
+        # Crawler bisa memakai ETag untuk menghemat bandwidth.
+        self.assertIn("max-age", resp.headers["Cache-Control"])
+        etag = resp.headers["ETag"]
+        self.assertTrue(etag)
+        cached = self.client.get(
+            "/api/verse?translation=tb&book=43&chapter=3&verse=16",
+            headers={"If-None-Match": etag},
+        )
+        self.assertEqual(cached.status_code, 304)
+
     def test_invalid_translation(self):
         resp = self.client.get(
             "/api/verse?translation=xx&book=43&chapter=3&verse=16"
@@ -126,6 +136,27 @@ class ShareApiTest(unittest.TestCase):
             "/api/verse?translation=tb&book=43&chapter=3&verse=16"
         )
         self.assertEqual(resp.status_code, 502)
+
+    @mock.patch.object(server, "_sabda_verse", return_value=VERSE)
+    def test_rate_limit(self, _):
+        testing = server.app.config.get("TESTING")
+        limit = server.RATE_LIMIT_PER_MINUTE
+        server._rate_hits.clear()
+        server.RATE_LIMIT_PER_MINUTE = 1
+        server.app.config["TESTING"] = False
+        try:
+            first = self.client.get(
+                "/api/verse?translation=tb&book=43&chapter=3&verse=16"
+            )
+            second = self.client.get(
+                "/api/verse?translation=tb&book=43&chapter=3&verse=16"
+            )
+            self.assertEqual(first.status_code, 200)
+            self.assertEqual(second.status_code, 429)
+        finally:
+            server.RATE_LIMIT_PER_MINUTE = limit
+            server.app.config["TESTING"] = testing
+            server._rate_hits.clear()
 
     @mock.patch.object(server, "_sabda_verse", return_value=VERSE)
     def test_share_url_points_to_pwa_site(self, _):

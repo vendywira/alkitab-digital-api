@@ -2,6 +2,7 @@
 
 Kontrak: alkitab-pwa/docs/backend.md §4.
 """
+import hashlib
 import json
 import os
 import re
@@ -406,6 +407,11 @@ def _commentary_range_payload(book_order, chapter, verse, verse_end):
     sendiri (cache per ayat dipakai ulang) lalu catatan yang identik digabung.
     Ayat tanpa tafsiran dilewati; gagal semua = LookupError.
     """
+    key = ("range", book_order, chapter, verse, verse_end)
+    now = time.time()
+    hit = _commentary_cache.get(key)
+    if hit and now - hit[0] < SHARE_CACHE_TTL:
+        return hit[1]
     _, book_name, _, _, _ = books.BOOKS[book_order - 1]
     sections = []
     previous = None
@@ -435,7 +441,7 @@ def _commentary_range_payload(book_order, chapter, verse, verse_end):
         previous = number
     if not sections:
         raise LookupError("Tafsiran tidak ditemukan.")
-    return {
+    payload = {
         "reference": _commentary_section_reference(
             book_name, chapter, verse, verse_end
         ),
@@ -450,6 +456,10 @@ def _commentary_range_payload(book_order, chapter, verse, verse_end):
         "sections": sections,
         "source": "https://alkitab.sabda.org",
     }
+    if len(_commentary_cache) >= COMMENTARY_CACHE_MAX:
+        _commentary_cache.clear()
+    _commentary_cache[key] = (now, payload)
+    return payload
 
 
 _SLUG_TO_ORDER = {code.lower(): i + 1 for i, code in enumerate(BOOK_CODES)}
@@ -613,8 +623,49 @@ def download_zip(filename):
 # Halaman berbagi ada di situs PWA (statis) dan memanggil endpoint ini.
 APP_URL = "https://alkitabdigital.my.id"
 
+# Cache HTTP untuk crawler/berbagi; isinya juga di-cache di memori backend.
+CACHE_SECONDS = SHARE_CACHE_TTL
+RATE_LIMIT_PER_MINUTE = 120
+_rate_hits = {}
+
+
+def _json_cached(payload, max_age=CACHE_SECONDS):
+    """JSON dengan ETag + Cache-Control, dan 304 untuk If-None-Match."""
+    body = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    etag = hashlib.sha1(body.encode("utf-8")).hexdigest()
+    incoming = request.headers.get("If-None-Match", "")
+    if f'"{etag}"' in incoming or f'W/"{etag}"' in incoming:
+        response = app.response_class(status=304)
+    else:
+        response = jsonify(payload)
+    response.headers["Cache-Control"] = (
+        f"public, max-age={max_age}, stale-while-revalidate=86400"
+    )
+    response.set_etag(etag)
+    return response
+
+
+def _rate_limited():
+    """Batas sederhana per IP agar crawler tidak membanjiri SABDA."""
+    if app.config.get("TESTING") or RATE_LIMIT_PER_MINUTE <= 0:
+        return False
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    ip = (forwarded.split(",")[0].strip() or request.remote_addr or "-")
+    now = time.time()
+    if len(_rate_hits) > 5000:
+        _rate_hits.clear()
+    hits = [t for t in _rate_hits.get(ip, []) if now - t < 60]
+    if len(hits) >= RATE_LIMIT_PER_MINUTE:
+        _rate_hits[ip] = hits
+        return True
+    hits.append(now)
+    _rate_hits[ip] = hits
+    return False
+
 @app.route("/api/verse", methods=["GET"])
 def get_verse():
+    if _rate_limited():
+        abort(429, description="Terlalu banyak permintaan. Coba lagi sebentar.")
     translation = str(request.args.get("translation", "tb")).strip().lower()
     if not _TRANSLATION_RE.fullmatch(translation):
         abort(400, description="Kode terjemahan tidak valid.")
@@ -632,10 +683,12 @@ def get_verse():
     payload["share_url"] = APP_URL + _share_url(
         translation, book_order_value, chapter, verse, verse_end
     )
-    return jsonify(payload)
+    return _json_cached(payload)
 
 @app.route("/api/commentary", methods=["GET"])
 def get_commentary():
+    if _rate_limited():
+        abort(429, description="Terlalu banyak permintaan. Coba lagi sebentar.")
     book_order, chapter, verse, verse_end = _reference_args(ranges=True)
     try:
         payload = (
@@ -649,7 +702,7 @@ def get_commentary():
         abort(404, description=str(e))
     except Exception:
         abort(502, description="SABDA tidak bisa dihubungi.")
-    return jsonify(payload)
+    return _json_cached(payload)
 
 @app.route("/api/health", methods=["GET"])
 def health():
