@@ -227,8 +227,27 @@ def _verse_payload(translation, book_order, chapter, verse):
     return payload
 
 
-def _share_url(translation, book_order, chapter, verse):
-    return f"/{translation}/{book_slug(book_order)}/{chapter}/{verse}"
+def _verse_range_payload(translation, book_order, chapter, verse, verse_end):
+    """Payload satu ayat atau rentang; rentang digabung menjadi satu kutipan."""
+    payload = _verse_payload(translation, book_order, chapter, verse)
+    if verse_end == verse:
+        return payload
+    texts = [str(payload["text"]).strip()]
+    for number in range(verse + 1, verse_end + 1):
+        item = _verse_payload(translation, book_order, chapter, number)
+        texts.append(str(item["text"]).strip())
+    merged = dict(payload)
+    merged["verse_end"] = verse_end
+    merged["reference"] = (
+        f"{payload['book']['name']} {chapter}:{verse}\u2013{verse_end}"
+    )
+    merged["text"] = " ".join(texts)
+    return merged
+
+
+def _share_url(translation, book_order, chapter, verse, verse_end=None):
+    span = f"{verse}-{verse_end}" if verse_end and verse_end != verse else verse
+    return f"/{translation}/{book_slug(book_order)}/{chapter}/{span}"
 
 
 # --- Tafsiran ayat: sumber SABDA, tanpa database ----------------------------
@@ -390,22 +409,37 @@ def book_slug(book_order_value):
     return BOOK_CODES[book_order_value - 1].lower()
 
 
-def _reference_args():
-    """Query book/chapter/verse yang valid, atau abort 400."""
+# Ayat tunggal (`16`) atau rentang (`16-18`), seperti di tautan berbagi.
+_VERSE_ARG_RE = re.compile(r"^(\d{1,3})(?:-(\d{1,3}))?$")
+MAX_SHARE_RANGE = 50
+
+
+def _reference_args(ranges=False):
+    """Query book/chapter/verse yang valid, atau abort 400.
+
+    Kembalikan `(book, chapter, verse, verse_end)`; `verse_end` = `verse`
+    untuk ayat tunggal. Rentang hanya diterima bila `ranges=True`.
+    """
     book_order_value = book_order(request.args.get("book", ""))
     try:
         chapter = int(request.args.get("chapter", ""))
-        verse = int(request.args.get("verse", ""))
     except (TypeError, ValueError):
         abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
+    match = _VERSE_ARG_RE.fullmatch(str(request.args.get("verse", "")).strip())
+    if match is None or (match.group(2) and not ranges):
+        abort(400, description="Nomor kitab/pasal/ayat tidak valid.")
+    verse = int(match.group(1))
+    verse_end = int(match.group(2)) if match.group(2) else verse
     if not 1 <= book_order_value <= len(books.BOOKS):
         abort(400, description="Nomor kitab di luar jangkauan.")
     chapters = books.BOOKS[book_order_value - 1][4]
     if not 1 <= chapter <= chapters:
         abort(400, description="Nomor pasal di luar jangkauan.")
-    if verse < 1:
+    if verse < 1 or verse_end < verse:
         abort(400, description="Nomor ayat tidak valid.")
-    return book_order_value, chapter, verse
+    if verse_end - verse + 1 > MAX_SHARE_RANGE:
+        abort(400, description="Rentang ayat terlalu panjang.")
+    return book_order_value, chapter, verse, verse_end
 
 
 def _translation_id(entry):
@@ -526,10 +560,10 @@ def get_verse():
     translation = str(request.args.get("translation", "tb")).strip().lower()
     if not _TRANSLATION_RE.fullmatch(translation):
         abort(400, description="Kode terjemahan tidak valid.")
-    book_order_value, chapter, verse = _reference_args()
+    book_order_value, chapter, verse, verse_end = _reference_args(ranges=True)
     try:
-        payload = _verse_payload(
-            translation, book_order_value, chapter, verse
+        payload = _verse_range_payload(
+            translation, book_order_value, chapter, verse, verse_end
         )
     except ValueError as e:
         abort(400, description=str(e))
@@ -538,13 +572,13 @@ def get_verse():
     except Exception:
         abort(502, description="SABDA tidak bisa dihubungi.")
     payload["share_url"] = APP_URL + _share_url(
-        translation, book_order_value, chapter, verse
+        translation, book_order_value, chapter, verse, verse_end
     )
     return jsonify(payload)
 
 @app.route("/api/commentary", methods=["GET"])
 def get_commentary():
-    book_order, chapter, verse = _reference_args()
+    book_order, chapter, verse, _ = _reference_args()
     try:
         payload = _commentary_payload(book_order, chapter, verse)
     except LookupError as e:

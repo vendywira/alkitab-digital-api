@@ -57,6 +57,30 @@ class ShareApiTest(unittest.TestCase):
         ).get_json()
         self.assertEqual(data["book"]["order"], 9)
 
+    @mock.patch.object(server, "_sabda_verse")
+    def test_verse_range(self, fetch):
+        def fake(book, chapter, verse, translation):
+            return {
+                "reference": f"Kejadian 1:{verse}",
+                "text": f"Ayat {verse}.",
+                "raw": {"bible": {"tb": {"copyright": {"text": "SABDAweb"}}}},
+            }
+
+        fetch.side_effect = fake
+        data = self.client.get(
+            "/api/verse?translation=tb&book=1&chapter=1&verse=1-3"
+        ).get_json()
+
+        self.assertEqual(data["verse"], 1)
+        self.assertEqual(data["verse_end"], 3)
+        self.assertEqual(data["reference"], "Kejadian 1:1\u20133")
+        self.assertEqual(data["text"], "Ayat 1. Ayat 2. Ayat 3.")
+        self.assertEqual(
+            data["share_url"],
+            "https://alkitabdigital.my.id/tb/kej/1/1-3",
+        )
+        self.assertEqual(fetch.call_count, 3)
+
     def test_invalid_book_and_chapter(self):
         for query in (
             "book=0&chapter=1&verse=1",
@@ -64,6 +88,9 @@ class ShareApiTest(unittest.TestCase):
             "book=xyz&chapter=1&verse=1",
             "book=43&chapter=22&verse=1",
             "book=43&chapter=3&verse=0",
+            "book=1&chapter=1&verse=3-1",
+            "book=1&chapter=1&verse=1-",
+            "book=1&chapter=1&verse=1-51",
         ):
             resp = self.client.get(f"/api/verse?translation=tb&{query}")
             self.assertEqual(resp.status_code, 400, query)
