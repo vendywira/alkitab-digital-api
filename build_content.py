@@ -35,7 +35,7 @@ OUT = os.path.join(ROOT, "data", "output")
 SCHEMA = os.path.join(ROOT, "schema_content.sql")
 MANIFEST_PATH = os.path.join(OUT, "manifest.json")
 TRANSLATIONS_PATH = os.path.join(OUT, "translations.json")
-DB_SCHEMA_VERSION = 2
+DB_SCHEMA_VERSION = 3
 DB_NAME = "alkitab_content.db"
 
 
@@ -214,6 +214,10 @@ def build_translation(version: str, number: int, force: bool) -> dict:
         total += len(rows)
         print(f"  {name:18s} {chapter_count:3d} pasal  {len(rows):5d} ayat  (kumulatif {total})")
 
+    db.execute(
+        "INSERT INTO verses_fts(rowid, text, pericope) "
+        "SELECT id, text, COALESCE(pericope, '') FROM verses"
+    )
     db.commit()
     integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
     duplicate = db.execute(

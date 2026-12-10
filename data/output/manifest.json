@@ -6,13 +6,13 @@
     "language": "id"
   },
   "content": {
-    "version": 5,
-    "last_updated": "2026-12-04T16:51:13+00:00",
-    "zip_url": "/api/download/alkitab_tb_v5.zip",
-    "zip_size": 2174666,
-    "zip_checksum": "sha256:673f4923f8f3e4cd1330e18f4a63ba9727cc6e0a9a86db8133182ea9399042f6",
+    "version": 6,
+    "last_updated": "2026-12-10T17:12:17+00:00",
+    "zip_url": "/api/download/alkitab_tb_v6.zip",
+    "zip_size": 4746920,
+    "zip_checksum": "sha256:c22958c271ff06f0a3d8e4f0e7f744c769b36557399b0736f17f563912fc8de0",
     "db_filename": "alkitab_content.db",
-    "db_schema_version": 2
+    "db_schema_version": 3
   },
   "audio_packages": [],
   "audio": {
@@ -21,6 +21,9 @@
     "base_url": "https://media.sabda.org/alkitab_audio/tb_alkitabsuara",
     "karaoke_version": "tbsuara",
     "has_timings": true,
-    "testaments": ["PL", "PB"]
+    "testaments": [
+      "PL",
+      "PB"
+    ]
   }
 }

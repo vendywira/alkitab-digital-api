@@ -28,3 +28,11 @@ CREATE TABLE verses (
 );
 
 CREATE INDEX idx_verses_lookup ON verses(book_id, chapter, verse);
+
+-- FTS5 untuk pencarian teks ayat dan judul perikop.
+CREATE VIRTUAL TABLE verses_fts USING fts5(
+  text,
+  pericope,
+  content='verses',
+  content_rowid='id'
+);
